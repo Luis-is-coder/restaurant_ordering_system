@@ -1,4 +1,46 @@
 -- ============================================================
+-- ORDER FUNCTION
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION create_sale_order(
+    p_member_id        INTEGER,
+    p_product_id       INTEGER,
+    p_quantity         INTEGER,
+    p_delivery_address TEXT
+) RETURNS TABLE(success BOOLEAN, message TEXT, order_id INTEGER) AS $$
+DECLARE
+    v_order_id   INTEGER;
+    v_unit_price NUMERIC(10,2);
+    v_subtotal   NUMERIC(10,2);
+BEGIN
+    IF p_quantity <= 0 THEN
+        RETURN QUERY SELECT FALSE, 'Quantity must be at least 1.', NULL::INTEGER;
+        RETURN;
+    END IF;
+
+    SELECT price INTO v_unit_price
+    FROM public.product
+    WHERE product_id = p_product_id AND is_available = TRUE;
+
+    IF v_unit_price IS NULL THEN
+        RETURN QUERY SELECT FALSE, 'Product not found or unavailable.', NULL::INTEGER;
+        RETURN;
+    END IF;
+
+    v_subtotal := v_unit_price * p_quantity;
+
+    INSERT INTO public.sale_order (member_id, total_amount, status, delivery_address)
+    VALUES (p_member_id, v_subtotal, 'COMPLETED', p_delivery_address)
+    RETURNING sale_order.order_id INTO v_order_id;
+
+    INSERT INTO public.sale_order_item (order_id, product_id, quantity, unit_price, subtotal)
+    VALUES (v_order_id, p_product_id, p_quantity, v_unit_price, v_subtotal);
+
+    RETURN QUERY SELECT TRUE, 'Order placed successfully.', v_order_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ============================================================
 -- FEEDBACK FUNCTIONS
 -- ============================================================
 
