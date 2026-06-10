@@ -15,8 +15,7 @@ class Product {
     }
 
     static async getCategories() {
-        const query = 'SELECT DISTINCT category FROM product WHERE category IS NOT NULL ORDER BY category';
-        const result = await pool.query(query);
+        const result = await pool.query('SELECT * FROM get_product_categories()');
         return result.rows.map(row => row.category);
     }
 }

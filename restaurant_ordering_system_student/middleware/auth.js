@@ -25,12 +25,10 @@ function ensureAuthenticated(req, res, next) {
 
 function ensureAdmin(req, res, next) {
   if (req.session && req.session.userId && req.session.userRole === 'ADMIN') {
-
     req.user = {
       user_id: req.session.userId,
       role: req.session.userRole
     };
-console.log('Session role:', req.session.userRole);
     return next();
   }
 
@@ -42,7 +40,7 @@ console.log('Session role:', req.session.userRole);
   }
 
   if (req.session && req.session.userId) {
-    return res.status(403).send('Access denied. Admin privileges required.');
+    return res.redirect('/member/products');
   }
 
   return res.redirect('/login');
@@ -76,7 +74,7 @@ function ensureCustomer(req, res, next) {
 function redirectIfAuthenticated(req, res, next) {
   if (req.session && req.session.userId) {
     const redirectUrl =
-      req.session.userRole === 'admin' ? '/dashboard' : '/menu';
+      req.session.userRole === 'ADMIN' ? '/dashboard' : '/member/products';
     return res.redirect(redirectUrl);
   }
   return next();

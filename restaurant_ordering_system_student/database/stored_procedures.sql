@@ -241,6 +241,22 @@ $$ LANGUAGE plpgsql;
 
 
 -- ============================================================
+-- PRODUCT CATEGORIES FUNCTION
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION get_product_categories()
+RETURNS TABLE(category VARCHAR) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT DISTINCT p.category
+    FROM public.product p
+    WHERE p.category IS NOT NULL
+    ORDER BY p.category;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
 -- DASHBOARD FUNCTION
 -- ============================================================
 
