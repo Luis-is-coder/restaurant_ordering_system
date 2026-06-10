@@ -1,4 +1,150 @@
 -- ============================================================
+-- MEMBER FUNCTIONS
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION get_member_by_email(
+    p_email VARCHAR
+) RETURNS TABLE(
+    member_id     INTEGER,
+    username      VARCHAR,
+    password_hash VARCHAR,
+    role          VARCHAR
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT m.member_id, m.username, m.password_hash, mr.role
+    FROM public.member m
+    JOIN public.member_role mr ON m.member_id = mr.member_id
+    WHERE m.email = p_email;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION get_member_by_username(
+    p_username VARCHAR
+) RETURNS TABLE(
+    member_id     INTEGER,
+    username      VARCHAR,
+    email         VARCHAR,
+    password_hash VARCHAR,
+    first_name    VARCHAR,
+    last_name     VARCHAR,
+    role          VARCHAR
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT m.member_id, m.username, m.email, m.password_hash, m.first_name, m.last_name, mr.role
+    FROM public.member m
+    LEFT JOIN public.member_role mr ON m.member_id = mr.member_id
+    WHERE m.username = p_username;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION register_member(
+    p_username      VARCHAR,
+    p_email         VARCHAR,
+    p_password_hash VARCHAR,
+    p_first_name    VARCHAR,
+    p_last_name     VARCHAR
+) RETURNS TABLE(success BOOLEAN, message TEXT, member_id INTEGER) AS $$
+DECLARE
+    v_member_id INTEGER;
+BEGIN
+    IF p_username IS NULL OR TRIM(p_username) = '' THEN
+        RETURN QUERY SELECT FALSE, 'Username cannot be empty.', NULL::INTEGER;
+        RETURN;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM public.member WHERE username = p_username) THEN
+        RETURN QUERY SELECT FALSE, 'Username already taken.', NULL::INTEGER;
+        RETURN;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM public.member WHERE email = p_email) THEN
+        RETURN QUERY SELECT FALSE, 'Email already registered.', NULL::INTEGER;
+        RETURN;
+    END IF;
+
+    INSERT INTO public.member (username, email, password_hash, first_name, last_name)
+    VALUES (p_username, p_email, p_password_hash, p_first_name, p_last_name)
+    RETURNING member.member_id INTO v_member_id;
+
+    INSERT INTO public.member_role (member_id, role) VALUES (v_member_id, 'USER');
+
+    RETURN QUERY SELECT TRUE, 'Registration successful.', v_member_id;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
+-- PRODUCT FUNCTIONS
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION get_all_products()
+RETURNS TABLE(
+    product_id   INTEGER,
+    name         VARCHAR,
+    description  TEXT,
+    price        NUMERIC,
+    category     VARCHAR,
+    is_available BOOLEAN,
+    created_at   TIMESTAMP
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT p.product_id, p.name, p.description, p.price, p.category, p.is_available, p.created_at
+    FROM public.product p
+    ORDER BY p.created_at DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION get_product_by_id(
+    p_product_id INTEGER
+) RETURNS TABLE(
+    product_id   INTEGER,
+    name         VARCHAR,
+    description  TEXT,
+    price        NUMERIC,
+    category     VARCHAR,
+    is_available BOOLEAN,
+    created_at   TIMESTAMP
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT p.product_id, p.name, p.description, p.price, p.category, p.is_available, p.created_at
+    FROM public.product p
+    WHERE p.product_id = p_product_id;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
+-- ORDER CHECK FUNCTION
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION check_member_order(
+    p_member_id  INTEGER,
+    p_product_id INTEGER
+) RETURNS TABLE(has_order BOOLEAN) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT EXISTS (
+        SELECT 1 FROM public.sale_order so
+        JOIN public.sale_order_item soi ON so.order_id = soi.order_id
+        WHERE so.member_id = p_member_id
+          AND soi.product_id = p_product_id
+          AND so.status = 'COMPLETED'
+    ) AS has_order;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
 -- ORDER FUNCTION
 -- ============================================================
 
@@ -15,6 +161,11 @@ DECLARE
 BEGIN
     IF p_quantity <= 0 THEN
         RETURN QUERY SELECT FALSE, 'Quantity must be at least 1.', NULL::INTEGER;
+        RETURN;
+    END IF;
+
+    IF p_delivery_address IS NULL OR TRIM(p_delivery_address) = '' THEN
+        RETURN QUERY SELECT FALSE, 'Delivery address cannot be empty.', NULL::INTEGER;
         RETURN;
     END IF;
 
@@ -56,6 +207,11 @@ BEGIN
         RETURN;
     END IF;
 
+    IF p_comment IS NULL OR TRIM(p_comment) = '' THEN
+        RETURN QUERY SELECT FALSE, 'Comment cannot be empty.';
+        RETURN;
+    END IF;
+
     IF NOT EXISTS (
         SELECT 1
         FROM public.sale_order so
@@ -94,6 +250,11 @@ CREATE OR REPLACE FUNCTION update_feedback(
 BEGIN
     IF p_rating < 1 OR p_rating > 5 THEN
         RETURN QUERY SELECT FALSE, 'Rating must be between 1 and 5.';
+        RETURN;
+    END IF;
+
+    IF p_comment IS NULL OR TRIM(p_comment) = '' THEN
+        RETURN QUERY SELECT FALSE, 'Comment cannot be empty.';
         RETURN;
     END IF;
 
@@ -236,6 +397,34 @@ BEGIN
     DELETE FROM public.feedback_response WHERE response_id = p_response_id AND member_id = p_member_id;
 
     RETURN QUERY SELECT TRUE, 'Response deleted successfully.';
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
+-- GET FEEDBACK BY PRODUCT FUNCTION
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION get_feedback_by_product(
+    p_product_id INTEGER
+) RETURNS TABLE(
+    feedback_id  INTEGER,
+    member_id    INTEGER,
+    username     VARCHAR,
+    product_id   INTEGER,
+    rating       INTEGER,
+    comment      TEXT,
+    created_at   TIMESTAMP,
+    updated_at   TIMESTAMP
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT f.feedback_id, f.member_id, m.username, f.product_id,
+           f.rating, f.comment, f.created_at, f.updated_at
+    FROM public.feedback f
+    JOIN public.member m ON f.member_id = m.member_id
+    WHERE f.product_id = p_product_id
+    ORDER BY f.updated_at DESC;
 END;
 $$ LANGUAGE plpgsql;
 

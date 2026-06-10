@@ -7,13 +7,7 @@ const { ensureAuthenticated } = require('../middleware/auth');
 router.get('/check/:productId', ensureAuthenticated, async (req, res) => {
     try {
         const result = await pool.query(
-            `SELECT EXISTS (
-                SELECT 1 FROM public.sale_order so
-                JOIN public.sale_order_item soi ON so.order_id = soi.order_id
-                WHERE so.member_id = $1
-                  AND soi.product_id = $2
-                  AND so.status = 'COMPLETED'
-            ) AS has_order`,
+            'SELECT * FROM check_member_order($1, $2)',
             [req.session.userId, req.params.productId]
         );
         res.json({ success: true, hasOrder: result.rows[0].has_order });

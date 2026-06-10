@@ -35,12 +35,7 @@ class Feedback {
 
     static async getByProduct(productId) {
         const result = await pool.query(
-            `SELECT f.feedback_id, f.member_id, m.username, f.product_id,
-                    f.rating, f.comment, f.created_at, f.updated_at
-             FROM public.feedback f
-             JOIN public.member m ON f.member_id = m.member_id
-             WHERE f.product_id = $1
-             ORDER BY f.updated_at DESC`,
+            'SELECT * FROM get_feedback_by_product($1)',
             [productId]
         );
         return result.rows;

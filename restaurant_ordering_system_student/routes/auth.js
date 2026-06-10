@@ -25,8 +25,7 @@ router.post('/login', async (req, res) => {
             return res.json({ success: false, message: 'Email and password are required' });
         }
 
-        const query = 'SELECT m.member_id, m.username, m.password_hash, mr.role FROM member m JOIN member_role mr ON m.member_id = mr.member_id WHERE m.email = $1;'
-        const result = await db.query(query, [email]);
+        const result = await db.query('SELECT * FROM get_member_by_email($1)', [email]);
 
         if (result.rows.length === 0) {
             return res.json({ success: false, message: 'Invalid email or password' });
@@ -94,56 +93,22 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    // 2. Check if email already exists
-    const checkEmailQuery = `
-      SELECT member_id
-      FROM member
-      WHERE email = $1
-    `;
-    const emailCheckResult = await db.query(checkEmailQuery, [email]);
+    // 2. Hash password, then delegate all insert logic to stored procedure
+    const passwordHash = await bcrypt.hash(password, 10);
 
-    if (emailCheckResult.rows.length > 0) {
-      return res.json({
-        success: false,
-        message: 'Email already registered'
-      });
+    const registerResult = await db.query(
+      'SELECT * FROM register_member($1, $2, $3, $4, $5)',
+      [username, email, passwordHash, first_name, last_name]
+    );
+
+    const reg = registerResult.rows[0];
+    if (!reg.success) {
+      return res.json({ success: false, message: reg.message });
     }
 
-    // 3. Hash password using bcryptjs
-    const saltRounds = 10;
-    const passwordHash = await bcrypt.hash(password, saltRounds);
+    const memberId = reg.member_id;
 
-    // 4. Insert into member table (ALL required fields)
-    const insertMemberQuery = `
-      INSERT INTO member (
-        username,
-        email,
-        password_hash,
-        first_name,
-        last_name
-      )
-      VALUES ($1, $2, $3, $4, $5)
-      RETURNING member_id
-    `;
-
-    const insertMemberResult = await db.query(insertMemberQuery, [
-      username,
-      email,
-      passwordHash,
-      first_name,
-      last_name
-    ]);
-
-    const memberId = insertMemberResult.rows[0].member_id;
-
-    // 5. Assign USER role in member_role ✅
-    const insertRoleQuery = `
-      INSERT INTO member_role (member_id, role)
-      VALUES ($1, 'USER')
-    `;
-    await db.query(insertRoleQuery, [memberId]);
-
-    // 6. Create session (same structure as login)
+    // 3. Create session
     req.session.userId = memberId;
     req.session.userRole = 'USER';
     req.session.userName = username;

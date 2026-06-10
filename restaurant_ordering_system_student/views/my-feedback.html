@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Reviews</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .star-display { color: #ffc107; letter-spacing: 2px; }
+    .star-display .off { color: #ccc; }
+    .star-widget { display: inline-flex; gap: 4px; }
+    .star-widget .star {
+      font-size: 1.8rem; color: #ccc; cursor: pointer;
+      transition: color 0.1s; -webkit-user-select: none; user-select: none; line-height: 1;
+    }
+    .star-widget .star.on { color: #ffc107; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">Restaurant Ordering System</a>
+      <div class="navbar-nav ms-auto align-items-center gap-2">
+        <a href="/member/products" class="btn btn-outline-light btn-sm">Menu</a>
+        <a href="/member/my-feedback" class="btn btn-light btn-sm">My Reviews</a>
+        <span class="navbar-text me-1" id="nav-welcome">Welcome</span>
+        <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container mt-4">
+    <h4 class="mb-3">My Reviews</h4>
+    <div id="feedback-list"></div>
+    <div id="empty-msg" class="alert alert-info" style="display:none;">
+      You have not submitted any reviews yet.
+      <a href="/member/products" class="alert-link">Browse the menu</a> to order and leave a review.
+    </div>
+  </main>
+
+  <!-- Confirm / Info Modal -->
+  <div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-body text-center pt-4">
+          <p class="mb-1 fw-semibold" id="confirm-message">Are you sure?</p>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm" id="confirm-ok-btn">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Feedback Modal -->
+  <div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Review</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="edit-feedback-id">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Rating</label>
+            <div class="star-widget" id="edit-star-widget">
+              <span class="star" data-v="1">&#9733;</span>
+              <span class="star" data-v="2">&#9733;</span>
+              <span class="star" data-v="3">&#9733;</span>
+              <span class="star" data-v="4">&#9733;</span>
+              <span class="star" data-v="5">&#9733;</span>
+            </div>
+            <input type="hidden" id="edit-rating" value="0">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Comment</label>
+            <textarea class="form-control" id="edit-comment" rows="3"></textarea>
+          </div>
+          <div id="edit-msg"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="submitEdit()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', init);
+
+    async function init() {
+      const meRes  = await fetch('/member/me');
+      const meData = await meRes.json();
+      if (meData.success) {
+        document.getElementById('nav-welcome').textContent = `Welcome, ${meData.user.userName}`;
+      }
+      await loadFeedback();
+      initStarWidget();
+    }
+
+    async function loadFeedback() {
+      const res  = await fetch('/feedback/my');
+      const data = await res.json();
+      const list = document.getElementById('feedback-list');
+      const empty = document.getElementById('empty-msg');
+      list.innerHTML = '';
+
+      if (!data.success || data.feedback.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      data.feedback.forEach(fb => {
+        feedbackCache.set(fb.feedback_id, fb);
+
+        const edited   = new Date(fb.updated_at) > new Date(fb.created_at);
+        const dateStr  = new Date(fb.updated_at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+        const stars    = renderStars(fb.rating);
+
+        const card = document.createElement('div');
+        card.className = 'card mb-3';
+        card.innerHTML = `
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+              <div>
+                <h6 class="mb-1">
+                  <a href="/member/product-detail?id=${fb.product_id}" class="text-decoration-none">${escHtml(fb.product_name)}</a>
+                </h6>
+                <div class="mb-1">${stars}</div>
+              </div>
+              <div class="d-flex gap-2 align-items-center">
+                ${edited ? '<span class="badge bg-secondary">Edited</span>' : ''}
+                <small class="text-muted">${dateStr}</small>
+                <button class="btn btn-outline-primary btn-sm" onclick="openEdit(${fb.feedback_id})">Edit</button>
+                <button class="btn btn-outline-danger btn-sm" onclick="confirmDelete(${fb.feedback_id})">Delete</button>
+              </div>
+            </div>
+            <p class="mb-0 mt-2">${escHtml(fb.comment || '')}</p>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderStars(rating) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span style="color:${i <= rating ? '#ffc107' : '#ccc'}; font-size:1.1rem;">&#9733;</span>`;
+      }
+      return html;
+    }
+
+    function escHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ── Star widget ──────────────────────────────────────────
+    function initStarWidget() {
+      document.querySelectorAll('#edit-star-widget .star').forEach(star => {
+        star.addEventListener('click', () => {
+          const v       = parseInt(star.dataset.v);
+          const current = parseInt(document.getElementById('edit-rating').value);
+          setStarWidget(current === v ? v - 1 : v);
+        });
+      });
+    }
+
+    function setStarWidget(value) {
+      document.getElementById('edit-rating').value = value;
+      document.querySelectorAll('#edit-star-widget .star').forEach(s => {
+        s.classList.toggle('on', parseInt(s.dataset.v) <= value);
+      });
+    }
+
+    // ── Edit ────────────────────────────────────────────────
+    const feedbackCache = new Map();
+
+    function openEdit(feedbackId) {
+      const fb = feedbackCache.get(feedbackId);
+      if (!fb) return;
+      document.getElementById('edit-feedback-id').value = feedbackId;
+      document.getElementById('edit-comment').value     = fb.comment || '';
+      document.getElementById('edit-msg').innerHTML     = '';
+      setStarWidget(fb.rating);
+      new bootstrap.Modal(document.getElementById('editModal')).show();
+    }
+
+    async function submitEdit() {
+      const feedbackId = document.getElementById('edit-feedback-id').value;
+      const rating     = parseInt(document.getElementById('edit-rating').value);
+      const comment    = document.getElementById('edit-comment').value.trim();
+      const msgEl      = document.getElementById('edit-msg');
+
+      if (!rating) {
+        msgEl.innerHTML = '<div class="alert alert-warning py-1">Please select a star rating.</div>';
+        return;
+      }
+      if (!comment) {
+        msgEl.innerHTML = '<div class="alert alert-warning py-1">Comment cannot be empty.</div>';
+        return;
+      }
+
+      try {
+        const res  = await fetch(`/feedback/${feedbackId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rating, comment })
+        });
+        const data = await res.json();
+        if (data.success) {
+          bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+          await loadFeedback();
+        } else {
+          msgEl.innerHTML = `<div class="alert alert-danger py-1">${escHtml(data.message)}</div>`;
+        }
+      } catch (e) {
+        msgEl.innerHTML = '<div class="alert alert-danger py-1">Failed to update review.</div>';
+      }
+    }
+
+    // ── Delete ──────────────────────────────────────────────
+    let _pendingConfirm = null;
+
+    function showConfirmModal(message, onConfirm) {
+      const isConfirm = typeof onConfirm === 'function';
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn     = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.querySelector('#confirmModal .btn-secondary');
+      okBtn.textContent       = isConfirm ? 'Delete' : 'OK';
+      cancelBtn.style.display = isConfirm ? '' : 'none';
+      _pendingConfirm = onConfirm;
+      const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+      okBtn.onclick = () => {
+        modal.hide();
+        if (_pendingConfirm) _pendingConfirm();
+        _pendingConfirm = null;
+      };
+      modal.show();
+    }
+
+    function confirmDelete(feedbackId) {
+      showConfirmModal('Delete this review? This cannot be undone.', async () => {
+        try {
+          const res  = await fetch(`/feedback/${feedbackId}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (data.success) {
+            await loadFeedback();
+          } else {
+            showConfirmModal(data.message, null);
+          }
+        } catch (e) {
+          showConfirmModal('Failed to delete review.', null);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
