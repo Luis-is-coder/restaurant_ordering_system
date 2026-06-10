@@ -196,3 +196,77 @@ BEGIN
     RETURN QUERY SELECT TRUE, 'Response deleted successfully.';
 END;
 $$ LANGUAGE plpgsql;
+
+
+-- ============================================================
+-- DASHBOARD FUNCTION
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION get_sale_order_summary(
+    p_start_date  DATE    DEFAULT NULL,
+    p_end_date    DATE    DEFAULT NULL,
+    p_category    VARCHAR DEFAULT NULL,
+    p_sort_by     VARCHAR DEFAULT 'order_date',
+    p_sort_order  VARCHAR DEFAULT 'DESC'
+) RETURNS TABLE(
+    order_id         INTEGER,
+    customer_name    VARCHAR,
+    order_date       TIMESTAMP,
+    total_amount     NUMERIC,
+    status           VARCHAR,
+    product_count    BIGINT,
+    products_ordered TEXT
+) AS $$
+DECLARE
+    sql             TEXT;
+    safe_sort_by    VARCHAR;
+    safe_sort_order VARCHAR;
+BEGIN
+    -- Whitelist sort_by to prevent SQL injection
+    safe_sort_by := CASE p_sort_by
+        WHEN 'total_amount'  THEN 'so.total_amount'
+        WHEN 'customer_name' THEN 'm.username'
+        WHEN 'status'        THEN 'so.status'
+        ELSE 'so.order_date'
+    END;
+
+    safe_sort_order := CASE UPPER(p_sort_order)
+        WHEN 'ASC' THEN 'ASC'
+        ELSE 'DESC'
+    END;
+
+    sql := '
+        SELECT
+            so.order_id,
+            m.username AS customer_name,
+            so.order_date,
+            so.total_amount,
+            so.status,
+            COUNT(soi.order_item_id) AS product_count,
+            STRING_AGG(DISTINCT p.name, '', '') AS products_ordered
+        FROM public.sale_order so
+        JOIN public.member m ON so.member_id = m.member_id
+        JOIN public.sale_order_item soi ON so.order_id = soi.order_id
+        JOIN public.product p ON soi.product_id = p.product_id
+        WHERE 1=1
+    ';
+
+    IF p_start_date IS NOT NULL THEN
+        sql := sql || ' AND so.order_date >= ' || quote_literal(p_start_date::TEXT);
+    END IF;
+
+    IF p_end_date IS NOT NULL THEN
+        sql := sql || ' AND so.order_date < (' || quote_literal(p_end_date::TEXT) || '::DATE + INTERVAL ''1 day'')';
+    END IF;
+
+    IF p_category IS NOT NULL AND p_category <> '' THEN
+        sql := sql || ' AND p.category = ' || quote_literal(p_category);
+    END IF;
+
+    sql := sql || '
+        GROUP BY so.order_id, m.username, so.order_date, so.total_amount, so.status
+        ORDER BY ' || safe_sort_by || ' ' || safe_sort_order;
+
+    RETURN QUERY EXECUTE sql;
+END;
+$$ LANGUAGE plpgsql;
