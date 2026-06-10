@@ -27,6 +27,7 @@ app.use('/', require('./routes/auth'));
 
 app.use('/dashboard', require('./routes/dashboard'));
 app.use('/products', require('./routes/products'));
+app.use('/feedback', require('./routes/feedback'));
 app.use('/member', require('./routes/productsPage'));
 
 app.listen(PORT, () => {
