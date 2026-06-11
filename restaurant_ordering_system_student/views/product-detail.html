@@ -77,7 +77,23 @@
 
       <!-- Feedback Section -->
       <div class="mt-4">
-        <h5 class="text-center mb-3">Feedback For This Product</h5>
+        <!-- Review Summary Banner -->
+        <div class="review-banner rounded-3 p-4 mb-4">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="fw-bold fs-4">Customer Reviews</span>
+          </div>
+          <p class="review-banner-sub mb-3">Real experiences from our valued guests</p>
+          <div class="d-flex gap-3">
+            <div class="bg-white rounded-3 p-3 text-center flex-fill">
+              <div class="fw-bold fs-2 text-warning" id="summary-count">—</div>
+              <div class="text-muted small">Total Reviews</div>
+            </div>
+            <div class="bg-white rounded-3 p-3 text-center flex-fill">
+              <div class="fw-bold fs-2 text-warning" id="summary-avg">—</div>
+              <div class="text-muted small">Average Rating</div>
+            </div>
+          </div>
+        </div>
 
         <!-- Create Feedback Form -->
         <div id="create-feedback-card" class="card mb-3" style="display:none;">
@@ -241,6 +257,11 @@
             ${p.is_available ? 'Available' : 'Unavailable'}
           </span>`;
 
+        const count = parseInt(p.review_count) || 0;
+        const avg   = parseFloat(p.avg_rating)  || 0;
+        document.getElementById('summary-count').textContent = count;
+        document.getElementById('summary-avg').textContent   = count === 0 ? '—' : avg.toFixed(1);
+
         document.getElementById('product-detail').style.display = 'block';
       } catch (e) {
         console.error('Error fetching product:', e);
@@ -261,6 +282,15 @@
         const orderData    = orderRes ? await orderRes.json() : { packingOrderId: null, hasCompleted: false };
 
         if (!feedbackData.success) return;
+
+        // Recompute and update review summary banner
+        const allFeedback = feedbackData.feedback;
+        const reviewCount = allFeedback.length;
+        const avgRating   = reviewCount > 0
+          ? (allFeedback.reduce((sum, f) => sum + parseInt(f.rating), 0) / reviewCount).toFixed(1)
+          : null;
+        document.getElementById('summary-count').textContent = reviewCount;
+        document.getElementById('summary-avg').textContent   = avgRating ?? '—';
 
         // Update order action area
         const actionArea  = document.getElementById('order-action-area');
@@ -306,7 +336,15 @@
           return;
         }
 
-        for (const fb of feedbackData.feedback) {
+        const sorted = [...feedbackData.feedback].sort((a, b) => {
+          const aIsMe = currentUser && a.member_id == currentUser.userId;
+          const bIsMe = currentUser && b.member_id == currentUser.userId;
+          if (aIsMe && !bIsMe) return -1;
+          if (!aIsMe && bIsMe) return  1;
+          return 0;
+        });
+
+        for (const fb of sorted) {
           feedbackList.appendChild(buildFeedbackCard(fb));
           await loadResponses(fb.feedback_id);
         }
@@ -325,7 +363,7 @@
         <div class="card-body">
           <div class="d-flex justify-content-between align-items-start">
             <div>
-              <strong>Member Username: ${escHtml(fb.username)}</strong>
+              <strong>${escHtml(fb.username)}</strong>
               ${isAuthor ? '<span class="badge bg-primary ms-1">Your Review</span>' : ''}
               ${new Date(fb.updated_at) > new Date(fb.created_at) ? '<span class="badge bg-secondary ms-1">Edited</span>' : ''}
               <br>

@@ -52,3 +52,14 @@ body {
 .sticky-nav-wrapper {
     z-index: 1030;
 }
+
+.review-banner {
+    background-color: #212529;
+    color: #ffffff;
+}
+
+.review-banner-sub {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
