@@ -15,6 +15,11 @@ router.get('/product-detail', ensureAuthenticated, (req, res) => {
   res.sendFile(path.join(__dirname, '../views/product-detail.html'));
 });
 
+// GET /member/my-orders - serve my orders page
+router.get('/my-orders', ensureAuthenticated, (req, res) => {
+  res.sendFile(path.join(__dirname, '../views/my-orders.html'));
+});
+
 // GET /member/my-feedback - serve my feedback page
 router.get('/my-feedback', ensureAuthenticated, (req, res) => {
   res.sendFile(path.join(__dirname, '../views/my-feedback.html'));

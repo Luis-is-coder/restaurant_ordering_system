@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
     loadDashboardData();
+    loadUnavailableProducts();
     setupFilterForm();
 });
 
@@ -53,6 +54,16 @@ function displayOrders(orders) {
             </td>
             <td>${order.product_count}</td>
             <td>${order.products_ordered}</td>
+            <td>
+                <div class="d-flex gap-1 align-items-center">
+                    <select class="form-select form-select-sm" id="status-select-${order.order_id}" style="width:120px">
+                        <option value="PACKING"   ${order.status === 'PACKING'   ? 'selected' : ''}>Packing</option>
+                        <option value="COMPLETED" ${order.status === 'COMPLETED' ? 'selected' : ''}>Completed</option>
+                        <option value="CANCELLED" ${order.status === 'CANCELLED' ? 'selected' : ''}>Cancelled</option>
+                    </select>
+                    <button class="btn btn-primary btn-sm" onclick="updateOrderStatus(${order.order_id})">Update</button>
+                </div>
+            </td>
         </tr>
     `).join('');
 }
@@ -118,6 +129,135 @@ function updateUserWelcome(user) {
 }
 
 window.addEventListener('popstate', loadDashboardData);
+
+let _pendingCancelOrderId = null;
+
+function updateOrderStatus(orderId) {
+    const select = document.getElementById(`status-select-${orderId}`);
+    const status = select.value;
+    if (status === 'CANCELLED') {
+        showCancelReasonModal(orderId);
+        return;
+    }
+    performUpdateOrderStatus(orderId, status, null);
+}
+
+function showCancelReasonModal(orderId) {
+    _pendingCancelOrderId = orderId;
+    document.getElementById('reason-out-of-stock').checked = true;
+    document.getElementById('reason-other').checked = false;
+    document.getElementById('other-reason-group').style.display = 'none';
+    document.getElementById('cancel-reason-text').value = '';
+    document.getElementById('cancel-reason-msg').innerHTML = '';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('cancelReasonModal')).show();
+}
+
+function toggleOtherReason() {
+    const selected = document.querySelector('input[name="cancelReason"]:checked');
+    const isOther  = selected && selected.value !== 'Out of Stock';
+    document.getElementById('other-reason-group').style.display = isOther ? 'block' : 'none';
+}
+
+async function confirmCancelOrder() {
+    const selectedRadio = document.querySelector('input[name="cancelReason"]:checked');
+    let reason;
+
+    if (!selectedRadio || selectedRadio.value === 'Out of Stock') {
+        reason = 'Out of Stock';
+    } else {
+        reason = document.getElementById('cancel-reason-text').value.trim();
+        if (!reason) {
+            document.getElementById('cancel-reason-msg').innerHTML =
+                '<div class="alert alert-warning py-1">Please enter a cancellation reason.</div>';
+            return;
+        }
+    }
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('cancelReasonModal')).hide();
+    await performUpdateOrderStatus(_pendingCancelOrderId, 'CANCELLED', reason);
+    _pendingCancelOrderId = null;
+}
+
+async function performUpdateOrderStatus(orderId, status, reason) {
+    try {
+        const res  = await fetch(`/orders/${orderId}/status`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status, reason })
+        });
+        const data = await res.json();
+        if (data.success) {
+            loadDashboardData();
+            loadUnavailableProducts();
+        } else {
+            alert(data.message);
+        }
+    } catch (e) {
+        alert('Failed to update order status.');
+    }
+}
+
+async function loadUnavailableProducts() {
+    try {
+        const res  = await fetch('/products');
+        const data = await res.json();
+        const tbody     = document.getElementById('product-availability-tbody');
+        const noMsg     = document.getElementById('no-products-msg');
+        const container = document.getElementById('product-availability-container');
+
+        if (!data.success || data.products.length === 0) {
+            noMsg.style.display     = 'block';
+            container.style.display = 'none';
+            return;
+        }
+        noMsg.style.display     = 'none';
+        container.style.display = 'block';
+        tbody.innerHTML = data.products.map(p => `
+            <tr>
+                <td>${p.name}</td>
+                <td>${p.category || '—'}</td>
+                <td>$${parseFloat(p.price).toFixed(2)}</td>
+                <td>
+                    <span class="badge bg-${p.is_available ? 'success' : 'secondary'}">
+                        ${p.is_available ? 'Available' : 'Unavailable'}
+                    </span>
+                </td>
+                <td>
+                    ${p.is_available
+                        ? `<button class="btn btn-outline-danger btn-sm"
+                                   onclick="setProductAvailability(${p.product_id}, false)">
+                               Mark Unavailable
+                           </button>`
+                        : `<button class="btn btn-success btn-sm"
+                                   onclick="setProductAvailability(${p.product_id}, true)">
+                               Mark Available
+                           </button>`
+                    }
+                </td>
+            </tr>
+        `).join('');
+    } catch (e) {
+        console.error('Error loading products:', e);
+    }
+}
+
+async function setProductAvailability(productId, isAvailable) {
+    try {
+        const res  = await fetch(`/dashboard/products/${productId}/availability`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_available: isAvailable })
+        });
+        const data = await res.json();
+        if (data.success) {
+            loadUnavailableProducts();
+        } else {
+            alert(data.message);
+        }
+    } catch (e) {
+        alert('Failed to update product availability.');
+    }
+}
 
 function formatDate(dateStr) {
     if (!dateStr) return '';

@@ -29,7 +29,8 @@
     <div class="container">
       <a class="navbar-brand" href="#">Restaurant Ordering System</a>
       <div class="navbar-nav ms-auto align-items-center gap-2">
-        <a href="/member/products" class="btn btn-outline-light btn-sm">Menu</a>
+        <a href="/member/products"    class="btn btn-outline-light btn-sm">Menu</a>
+        <a href="/member/my-orders"   class="btn btn-outline-light btn-sm">My Orders</a>
         <a href="/member/my-feedback" class="btn btn-outline-light btn-sm">My Reviews</a>
         <span class="navbar-text me-1" id="nav-welcome">Welcome, Member</span>
         <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
@@ -69,8 +70,8 @@
         </div>
       </div>
 
-      <!-- Order Now Button -->
-      <div class="mt-3 mb-2">
+      <!-- Order Action Area (updated dynamically) -->
+      <div class="mt-3 mb-2" id="order-action-area">
         <button type="button" class="btn btn-success" onclick="openOrderModal()">Order Now</button>
       </div>
 
@@ -178,6 +179,7 @@
   <script>
     let currentUser = null;
     let currentProductId = null;
+    let currentProduct = null;
     let editModal;
     let orderModal;
     const feedbackCache = new Map();
@@ -227,6 +229,7 @@
         }
 
         const p = data.product;
+        currentProduct = p;
         document.title = `${p.name} - Member View`;
         document.getElementById('detail-name').textContent        = p.name;
         document.getElementById('detail-category').textContent    = p.category || '-';
@@ -255,9 +258,37 @@
         ]);
 
         const feedbackData = await feedbackRes.json();
-        const orderData    = orderRes ? await orderRes.json() : { hasOrder: false };
+        const orderData    = orderRes ? await orderRes.json() : { packingOrderId: null, hasCompleted: false };
 
         if (!feedbackData.success) return;
+
+        // Update order action area
+        const actionArea  = document.getElementById('order-action-area');
+        const isAvailable = currentProduct && currentProduct.is_available;
+
+        if (orderData.packingOrderId) {
+          actionArea.innerHTML = `
+            <div class="alert alert-warning d-flex justify-content-between align-items-center py-2 mb-0">
+              <span>&#9203; <strong>Your order is currently being packed.</strong></span>
+              <div class="d-flex gap-2">
+                <a href="/member/my-orders" class="btn btn-outline-secondary btn-sm">View Orders</a>
+                <button class="btn btn-outline-danger btn-sm" onclick="cancelOrder(${orderData.packingOrderId})">Cancel Order</button>
+              </div>
+            </div>`;
+        } else if (orderData.hasCompleted) {
+          actionArea.innerHTML = `
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <span class="badge bg-success" style="font-size:0.95rem;">&#10003; Order Completed</span>
+              <a href="/member/my-orders" class="btn btn-outline-secondary btn-sm">View My Orders</a>
+              ${isAvailable
+                ? '<button type="button" class="btn btn-success btn-sm" onclick="openOrderModal()">Order Again</button>'
+                : '<span class="badge bg-secondary">Currently Unavailable</span>'}
+            </div>`;
+        } else {
+          actionArea.innerHTML = isAvailable
+            ? `<button type="button" class="btn btn-success" onclick="openOrderModal()">Order Now</button>`
+            : `<span class="badge bg-secondary fs-6">Currently Unavailable</span>`;
+        }
 
         const feedbackList = document.getElementById('feedback-list');
         feedbackList.innerHTML = '';
@@ -266,9 +297,9 @@
           ? feedbackData.feedback.some(f => f.member_id == currentUser.userId)
           : false;
 
-        // Show create form only if user has a completed order AND hasn't reviewed yet
+        // Show create form only if user has a COMPLETED order AND hasn't reviewed yet
         document.getElementById('create-feedback-card').style.display =
-          (currentUser && orderData.hasOrder && !alreadyReviewed) ? 'block' : 'none';
+          (currentUser && orderData.hasCompleted && !alreadyReviewed) ? 'block' : 'none';
 
         if (feedbackData.feedback.length === 0) {
           feedbackList.innerHTML = '<p class="text-muted text-center">No feedback yet. Be the first to review!</p>';
@@ -498,6 +529,22 @@
           }
         } catch (e) {
           showConfirmModal('Failed to delete response.', null);
+        }
+      });
+    }
+
+    async function cancelOrder(orderId) {
+      showConfirmModal('Cancel this order?', async () => {
+        try {
+          const res  = await fetch(`/orders/${orderId}/cancel`, { method: 'PUT' });
+          const data = await res.json();
+          if (data.success) {
+            await loadFeedback();
+          } else {
+            showConfirmModal(data.message, null);
+          }
+        } catch (e) {
+          showConfirmModal('Failed to cancel order.', null);
         }
       });
     }
