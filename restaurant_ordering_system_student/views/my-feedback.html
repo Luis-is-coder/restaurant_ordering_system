@@ -23,7 +23,8 @@
     <div class="container">
       <a class="navbar-brand" href="#">Restaurant Ordering System</a>
       <div class="navbar-nav ms-auto align-items-center gap-2">
-        <a href="/member/products" class="btn btn-outline-light btn-sm">Menu</a>
+        <a href="/member/products"    class="btn btn-outline-light btn-sm">Menu</a>
+        <a href="/member/my-orders"   class="btn btn-outline-light btn-sm">My Orders</a>
         <a href="/member/my-feedback" class="btn btn-light btn-sm">My Reviews</a>
         <span class="navbar-text me-1" id="nav-welcome">Welcome</span>
         <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
@@ -61,7 +62,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title">Edit Review</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
           <input type="hidden" id="edit-feedback-id">
@@ -78,7 +79,7 @@
           </div>
           <div class="mb-3">
             <label class="form-label fw-semibold">Comment</label>
-            <textarea class="form-control" id="edit-comment" rows="3"></textarea>
+            <textarea class="form-control" id="edit-comment" rows="3" placeholder="Write your review..."></textarea>
           </div>
           <div id="edit-msg"></div>
         </div>

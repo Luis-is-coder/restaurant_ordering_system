@@ -48,3 +48,7 @@ body {
 .table-responsive {
     border-radius: 0.375rem;
 }
+
+.sticky-nav-wrapper {
+    z-index: 1030;
+}

@@ -181,7 +181,7 @@ BEGIN
     v_subtotal := v_unit_price * p_quantity;
 
     INSERT INTO public.sale_order (member_id, total_amount, status, delivery_address)
-    VALUES (p_member_id, v_subtotal, 'COMPLETED', p_delivery_address)
+    VALUES (p_member_id, v_subtotal, 'PACKING', p_delivery_address)
     RETURNING sale_order.order_id INTO v_order_id;
 
     INSERT INTO public.sale_order_item (order_id, product_id, quantity, unit_price, subtotal)
@@ -449,6 +449,8 @@ $$ LANGUAGE plpgsql;
 -- DASHBOARD FUNCTION
 -- ============================================================
 
+DROP FUNCTION IF EXISTS get_sale_order_summary(DATE, DATE, VARCHAR, VARCHAR, VARCHAR);
+
 CREATE OR REPLACE FUNCTION get_sale_order_summary(
     p_start_date  DATE    DEFAULT NULL,
     p_end_date    DATE    DEFAULT NULL,
@@ -456,13 +458,14 @@ CREATE OR REPLACE FUNCTION get_sale_order_summary(
     p_sort_by     VARCHAR DEFAULT 'order_date',
     p_sort_order  VARCHAR DEFAULT 'DESC'
 ) RETURNS TABLE(
-    order_id         INTEGER,
-    customer_name    VARCHAR,
-    order_date       TIMESTAMP,
-    total_amount     NUMERIC,
-    status           VARCHAR,
-    product_count    BIGINT,
-    products_ordered TEXT
+    order_id            INTEGER,
+    customer_name       VARCHAR,
+    order_date          TIMESTAMP,
+    total_amount        NUMERIC,
+    status              VARCHAR,
+    cancellation_reason TEXT,
+    product_count       BIGINT,
+    products_ordered    TEXT
 ) AS $$
 DECLARE
     sql             TEXT;
@@ -489,6 +492,7 @@ BEGIN
             so.order_date,
             so.total_amount,
             so.status,
+            so.cancellation_reason,
             SUM(soi.quantity) AS product_count,
             STRING_AGG(DISTINCT p.name, '', '') AS products_ordered
         FROM public.sale_order so
@@ -511,9 +515,206 @@ BEGIN
     END IF;
 
     sql := sql || '
-        GROUP BY so.order_id, m.username, so.order_date, so.total_amount, so.status
+        GROUP BY so.order_id, m.username, so.order_date, so.total_amount, so.status, so.cancellation_reason
         ORDER BY ' || safe_sort_by || ' ' || safe_sort_order;
 
     RETURN QUERY EXECUTE sql;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
+-- SCHEMA CHANGE: add cancellation_reason column (safe to re-run)
+-- ============================================================
+ALTER TABLE public.sale_order ADD COLUMN IF NOT EXISTS cancellation_reason TEXT;
+
+
+-- ============================================================
+-- ORDER STATUS MANAGEMENT FUNCTIONS
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION get_member_order_for_product(
+    p_member_id  INTEGER,
+    p_product_id INTEGER
+) RETURNS TABLE(
+    packing_order_id INTEGER,
+    has_completed    BOOLEAN
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT
+        (SELECT so.order_id
+         FROM public.sale_order so
+         JOIN public.sale_order_item soi ON so.order_id = soi.order_id
+         WHERE so.member_id = p_member_id
+           AND soi.product_id = p_product_id
+           AND so.status = 'PACKING'
+         ORDER BY so.order_date DESC
+         LIMIT 1) AS packing_order_id,
+        EXISTS (
+            SELECT 1
+            FROM public.sale_order so
+            JOIN public.sale_order_item soi ON so.order_id = soi.order_id
+            WHERE so.member_id = p_member_id
+              AND soi.product_id = p_product_id
+              AND so.status = 'COMPLETED'
+        ) AS has_completed;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ------------------------------------------------------------
+
+DROP FUNCTION IF EXISTS update_order_status(INTEGER, VARCHAR);
+
+CREATE OR REPLACE FUNCTION update_order_status(
+    p_order_id INTEGER,
+    p_status   VARCHAR,
+    p_reason   TEXT DEFAULT NULL
+) RETURNS TABLE(success BOOLEAN, message TEXT) AS $$
+DECLARE
+    v_product_id INTEGER;
+BEGIN
+    IF p_status NOT IN ('PACKING', 'COMPLETED', 'CANCELLED') THEN
+        RETURN QUERY SELECT FALSE, 'Invalid status. Must be PACKING, COMPLETED, or CANCELLED.';
+        RETURN;
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM public.sale_order WHERE order_id = p_order_id) THEN
+        RETURN QUERY SELECT FALSE, 'Order not found.';
+        RETURN;
+    END IF;
+
+    IF p_status = 'CANCELLED' AND (p_reason IS NULL OR TRIM(p_reason) = '') THEN
+        RETURN QUERY SELECT FALSE, 'Cancellation reason is required.';
+        RETURN;
+    END IF;
+
+    UPDATE public.sale_order
+    SET status = p_status,
+        cancellation_reason = CASE WHEN p_status = 'CANCELLED' THEN TRIM(p_reason) ELSE cancellation_reason END
+    WHERE order_id = p_order_id;
+
+    IF p_status = 'CANCELLED' AND TRIM(p_reason) = 'Out of Stock' THEN
+        SELECT soi.product_id INTO v_product_id
+        FROM public.sale_order_item soi
+        WHERE soi.order_id = p_order_id
+        LIMIT 1;
+
+        IF v_product_id IS NOT NULL THEN
+            UPDATE public.product SET is_available = FALSE WHERE product_id = v_product_id;
+        END IF;
+    END IF;
+
+    RETURN QUERY SELECT TRUE, 'Order status updated to ' || p_status || '.';
+END;
+$$ LANGUAGE plpgsql;
+
+-- ------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION cancel_order(
+    p_order_id  INTEGER,
+    p_member_id INTEGER
+) RETURNS TABLE(success BOOLEAN, message TEXT) AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM public.sale_order WHERE order_id = p_order_id) THEN
+        RETURN QUERY SELECT FALSE, 'Order not found.';
+        RETURN;
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM public.sale_order WHERE order_id = p_order_id AND member_id = p_member_id) THEN
+        RETURN QUERY SELECT FALSE, 'You can only cancel your own orders.';
+        RETURN;
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM public.sale_order WHERE order_id = p_order_id AND status = 'PACKING') THEN
+        RETURN QUERY SELECT FALSE, 'Only orders with PACKING status can be cancelled.';
+        RETURN;
+    END IF;
+
+    UPDATE public.sale_order SET status = 'CANCELLED' WHERE order_id = p_order_id;
+
+    RETURN QUERY SELECT TRUE, 'Order cancelled successfully.';
+END;
+$$ LANGUAGE plpgsql;
+
+-- ------------------------------------------------------------
+
+DROP FUNCTION IF EXISTS get_member_orders(INTEGER);
+
+CREATE OR REPLACE FUNCTION get_member_orders(
+    p_member_id INTEGER
+) RETURNS TABLE(
+    order_id            INTEGER,
+    order_date          TIMESTAMP,
+    status              VARCHAR,
+    total_amount        NUMERIC,
+    delivery_address    TEXT,
+    cancellation_reason TEXT,
+    product_id          INTEGER,
+    product_name        VARCHAR,
+    quantity            INTEGER,
+    unit_price          NUMERIC,
+    subtotal            NUMERIC
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT
+        so.order_id,
+        so.order_date,
+        so.status,
+        so.total_amount,
+        so.delivery_address,
+        so.cancellation_reason,
+        p.product_id,
+        p.name         AS product_name,
+        soi.quantity,
+        soi.unit_price,
+        soi.subtotal
+    FROM public.sale_order so
+    JOIN public.sale_order_item soi ON so.order_id  = soi.order_id
+    JOIN public.product         p   ON soi.product_id = p.product_id
+    WHERE so.member_id = p_member_id
+    ORDER BY so.order_date DESC;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- ============================================================
+-- PRODUCT AVAILABILITY FUNCTIONS
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION update_product_availability(
+    p_product_id   INTEGER,
+    p_is_available BOOLEAN
+) RETURNS TABLE(success BOOLEAN, message TEXT) AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM public.product WHERE product_id = p_product_id) THEN
+        RETURN QUERY SELECT FALSE, 'Product not found.';
+        RETURN;
+    END IF;
+
+    UPDATE public.product SET is_available = p_is_available WHERE product_id = p_product_id;
+
+    RETURN QUERY SELECT TRUE,
+        CASE WHEN p_is_available THEN 'Product marked as available.'
+             ELSE 'Product marked as unavailable.' END;
+END;
+$$ LANGUAGE plpgsql;
+
+-- ------------------------------------------------------------
+
+CREATE OR REPLACE FUNCTION get_unavailable_products()
+RETURNS TABLE(
+    product_id   INTEGER,
+    name         VARCHAR,
+    category     VARCHAR,
+    price        NUMERIC
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT p.product_id, p.name, p.category, p.price
+    FROM public.product p
+    WHERE p.is_available = FALSE
+    ORDER BY p.name;
 END;
 $$ LANGUAGE plpgsql;
