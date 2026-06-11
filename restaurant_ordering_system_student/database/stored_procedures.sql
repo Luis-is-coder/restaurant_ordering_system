@@ -489,7 +489,7 @@ BEGIN
             so.order_date,
             so.total_amount,
             so.status,
-            COUNT(soi.order_item_id) AS product_count,
+            SUM(soi.quantity) AS product_count,
             STRING_AGG(DISTINCT p.name, '', '') AS products_ordered
         FROM public.sale_order so
         JOIN public.member m ON so.member_id = m.member_id
