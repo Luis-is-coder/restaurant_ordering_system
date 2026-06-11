@@ -11,19 +11,32 @@
 </head>
 <body>
     <div class="sticky-top sticky-nav-wrapper">
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <nav class="navbar navbar-expand-lg navbar-dark member-nav">
             <div class="container">
-                <a class="navbar-brand" href="/">Restaurant System</a>
-                <div class="navbar-nav ms-auto">
-                    <span class="navbar-text me-3" id="user-welcome"></span>
-                    <a class="nav-link" href="/dashboard">Dashboard</a>
-                    <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+                <a class="navbar-brand" href="/dashboard">&#127869; Restaurant Ordering</a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav" aria-controls="adminNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="adminNav">
+                    <ul class="navbar-nav mx-auto gap-1">
+                        <li class="nav-item">
+                            <a class="nav-link member-nav-link active-page" href="/dashboard">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link member-nav-link" href="/dashboard/feedback">Feedback</a>
+                        </li>
+                    </ul>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="member-nav-user" id="user-welcome"></span>
+                        <span class="badge bg-warning text-dark fw-semibold">Admin</span>
+                        <a href="/logout" class="btn btn-danger btn-sm px-3 fw-semibold">Logout</a>
+                    </div>
                 </div>
             </div>
         </nav>
 
         <!-- Section Navigation Bar -->
-        <div class="bg-white border-bottom py-2">
+        <div class="bg-white border-bottom py-2 shadow-sm">
             <div class="container d-flex align-items-center gap-2">
                 <span class="text-muted small fw-semibold me-1">Jump to:</span>
                 <a class="btn btn-outline-primary btn-sm" href="#orders-section">Orders</a>
@@ -85,7 +98,7 @@
         <div class="card" id="orders-section">
             <div class="card-body">
                 <h5 class="card-title" id="order-summary-title">Order Summary</h5>
-                <div id="no-orders" class="alert alert-info" style="display: none;">
+                <div id="no-orders" class="alert alert-info d-none">
                     No orders found matching the current filters.
                 </div>
                 <div id="orders-table-container" class="table-responsive">
@@ -115,10 +128,10 @@
     <div class="card mt-4" id="product-availability-section">
         <div class="card-body">
             <h5 class="card-title">Product Availability</h5>
-            <div id="no-products-msg" class="alert alert-info mb-0" style="display:none;">
+            <div id="no-products-msg" class="alert alert-info mb-0 d-none">
                 No products found.
             </div>
-            <div id="product-availability-container" style="display:none;">
+            <div id="product-availability-container" class="d-none">
                 <table class="table table-sm align-middle mb-0">
                     <thead>
                         <tr>
@@ -162,7 +175,7 @@
                             <label class="form-check-label" for="reason-other">Other reason</label>
                         </div>
                     </div>
-                    <div id="other-reason-group" class="mb-3" style="display:none;">
+                    <div id="other-reason-group" class="mb-3 d-none">
                         <label class="form-label">Enter reason:</label>
                         <textarea class="form-control" id="cancel-reason-text" rows="2"
                                   placeholder="Enter cancellation reason..."></textarea>

@@ -33,13 +33,13 @@ function displayOrders(orders) {
     title.textContent = `Order Summary (${orders.length} orders)`;
 
     if (orders.length === 0) {
-        tableContainer.style.display = 'none';
-        noOrders.style.display = 'block';
+        tableContainer.classList.add('d-none');
+        noOrders.classList.remove('d-none');
         return;
     }
 
-    tableContainer.style.display = 'block';
-    noOrders.style.display = 'none';
+    tableContainer.classList.remove('d-none');
+    noOrders.classList.add('d-none');
 
     tbody.innerHTML = orders.map(order => `
         <tr>
@@ -146,7 +146,7 @@ function showCancelReasonModal(orderId) {
     _pendingCancelOrderId = orderId;
     document.getElementById('reason-out-of-stock').checked = true;
     document.getElementById('reason-other').checked = false;
-    document.getElementById('other-reason-group').style.display = 'none';
+    document.getElementById('other-reason-group').classList.add('d-none');
     document.getElementById('cancel-reason-text').value = '';
     document.getElementById('cancel-reason-msg').innerHTML = '';
     bootstrap.Modal.getOrCreateInstance(document.getElementById('cancelReasonModal')).show();
@@ -155,7 +155,7 @@ function showCancelReasonModal(orderId) {
 function toggleOtherReason() {
     const selected = document.querySelector('input[name="cancelReason"]:checked');
     const isOther  = selected && selected.value !== 'Out of Stock';
-    document.getElementById('other-reason-group').style.display = isOther ? 'block' : 'none';
+    document.getElementById('other-reason-group').classList.toggle('d-none', !isOther);
 }
 
 async function confirmCancelOrder() {
@@ -206,12 +206,12 @@ async function loadUnavailableProducts() {
         const container = document.getElementById('product-availability-container');
 
         if (!data.success || data.products.length === 0) {
-            noMsg.style.display     = 'block';
-            container.style.display = 'none';
+            noMsg.classList.remove('d-none');
+            container.classList.add('d-none');
             return;
         }
-        noMsg.style.display     = 'none';
-        container.style.display = 'block';
+        noMsg.classList.add('d-none');
+        container.classList.remove('d-none');
         tbody.innerHTML = data.products.map(p => `
             <tr>
                 <td>${p.name}</td>

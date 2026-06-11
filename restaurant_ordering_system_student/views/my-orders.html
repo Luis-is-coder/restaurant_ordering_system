@@ -9,22 +9,29 @@
 </head>
 <body>
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <nav class="navbar navbar-expand-lg navbar-dark member-nav">
     <div class="container">
-      <a class="navbar-brand" href="#">Restaurant Ordering System</a>
-      <div class="navbar-nav ms-auto align-items-center gap-2">
-        <a href="/member/products"    class="btn btn-outline-light btn-sm">Menu</a>
-        <a href="/member/my-orders"   class="btn btn-light btn-sm">My Orders</a>
-        <a href="/member/my-feedback" class="btn btn-outline-light btn-sm">My Reviews</a>
-        <span class="navbar-text me-1" id="nav-welcome">Welcome</span>
-        <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+      <a class="navbar-brand" href="/member/products">&#127869; Restaurant Ordering</a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#memberNav" aria-controls="memberNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="memberNav">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a href="/member/products"    class="nav-link member-nav-link">Menu</a></li>
+          <li class="nav-item"><a href="/member/my-orders"   class="nav-link member-nav-link active-page">My Orders</a></li>
+          <li class="nav-item"><a href="/member/my-feedback" class="nav-link member-nav-link">My Reviews</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <span class="member-nav-user" id="nav-welcome">Welcome</span>
+          <a href="/logout" class="btn btn-danger btn-sm px-3 fw-semibold">Logout</a>
+        </div>
       </div>
     </div>
   </nav>
 
   <main class="container mt-4">
     <h4 class="mb-3">My Orders</h4>
-    <div id="empty-msg" class="alert alert-info" style="display:none;">
+    <div id="empty-msg" class="alert alert-info d-none">
       You have not placed any orders yet.
       <a href="/member/products" class="alert-link">Browse the menu</a> to get started.
     </div>
@@ -55,10 +62,10 @@
       const empty = document.getElementById('empty-msg');
 
       if (!data.success || data.orders.length === 0) {
-        empty.style.display = 'block';
+        empty.classList.remove('d-none');
         return;
       }
-      empty.style.display = 'none';
+      empty.classList.add('d-none');
 
       const activeOrders    = data.orders.filter(o => o.status !== 'CANCELLED');
       const cancelledCount  = data.orders.length - activeOrders.length;

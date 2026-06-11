@@ -50,6 +50,37 @@ router.get('/products/unavailable', ensureAuthenticated, ensureAdmin, async (req
     }
 });
 
+// GET /dashboard/feedback — serve page
+router.get('/feedback', ensureAuthenticated, ensureAdmin, (req, res) => {
+    res.sendFile(path.join(__dirname, '../views/admin-feedback.html'));
+});
+
+// GET /dashboard/feedback/products — all products with rating stats
+router.get('/feedback/products', ensureAuthenticated, ensureAdmin, async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM get_all_products()');
+        res.json({ success: true, products: result.rows, user: { name: req.session.userName } });
+    } catch (err) {
+        console.error('Error fetching feedback products:', err);
+        res.status(500).json({ success: false, message: 'Failed to fetch products.' });
+    }
+});
+
+// GET /dashboard/feedback/:productId — reviews for one product
+// NOTE: must be defined AFTER /feedback/products to avoid "products" matching :productId
+router.get('/feedback/:productId', ensureAuthenticated, ensureAdmin, async (req, res) => {
+    try {
+        const result = await pool.query(
+            'SELECT * FROM get_feedback_by_product($1)',
+            [req.params.productId]
+        );
+        res.json({ success: true, feedback: result.rows });
+    } catch (err) {
+        console.error('Error fetching product feedback:', err);
+        res.status(500).json({ success: false, message: 'Failed to fetch feedback.' });
+    }
+});
+
 // PUT /dashboard/products/:productId/availability
 router.put('/products/:productId/availability', ensureAuthenticated, ensureAdmin, async (req, res) => {
     try {

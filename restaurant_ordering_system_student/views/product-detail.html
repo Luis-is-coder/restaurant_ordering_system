@@ -25,15 +25,22 @@
 </head>
 <body>
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <nav class="navbar navbar-expand-lg navbar-dark member-nav">
     <div class="container">
-      <a class="navbar-brand" href="#">Restaurant Ordering System</a>
-      <div class="navbar-nav ms-auto align-items-center gap-2">
-        <a href="/member/products"    class="btn btn-outline-light btn-sm">Menu</a>
-        <a href="/member/my-orders"   class="btn btn-outline-light btn-sm">My Orders</a>
-        <a href="/member/my-feedback" class="btn btn-outline-light btn-sm">My Reviews</a>
-        <span class="navbar-text me-1" id="nav-welcome">Welcome, Member</span>
-        <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+      <a class="navbar-brand" href="/member/products">&#127869; Restaurant Ordering</a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#memberNav" aria-controls="memberNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="memberNav">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a href="/member/products"    class="nav-link member-nav-link active-page">Menu</a></li>
+          <li class="nav-item"><a href="/member/my-orders"   class="nav-link member-nav-link">My Orders</a></li>
+          <li class="nav-item"><a href="/member/my-feedback" class="nav-link member-nav-link">My Reviews</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <span class="member-nav-user" id="nav-welcome">Welcome, Member</span>
+          <a href="/logout" class="btn btn-danger btn-sm px-3 fw-semibold">Logout</a>
+        </div>
       </div>
     </div>
   </nav>

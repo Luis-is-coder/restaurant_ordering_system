@@ -83,6 +83,8 @@ $$ LANGUAGE plpgsql;
 -- PRODUCT FUNCTIONS
 -- ============================================================
 
+DROP FUNCTION IF EXISTS get_all_products();
+
 CREATE OR REPLACE FUNCTION get_all_products()
 RETURNS TABLE(
     product_id   INTEGER,
@@ -91,12 +93,18 @@ RETURNS TABLE(
     price        NUMERIC,
     category     VARCHAR,
     is_available BOOLEAN,
-    created_at   TIMESTAMP
+    created_at   TIMESTAMP,
+    review_count BIGINT,
+    avg_rating   NUMERIC
 ) AS $$
 BEGIN
     RETURN QUERY
-    SELECT p.product_id, p.name, p.description, p.price, p.category, p.is_available, p.created_at
+    SELECT p.product_id, p.name, p.description, p.price, p.category, p.is_available, p.created_at,
+           COUNT(f.feedback_id)::BIGINT,
+           ROUND(AVG(f.rating), 1)
     FROM public.product p
+    LEFT JOIN public.feedback f ON f.product_id = p.product_id
+    GROUP BY p.product_id, p.name, p.description, p.price, p.category, p.is_available, p.created_at
     ORDER BY p.created_at DESC;
 END;
 $$ LANGUAGE plpgsql;
