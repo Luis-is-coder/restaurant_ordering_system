@@ -151,7 +151,8 @@
           return;
         }
 
-        const avgRating = (data.feedback.reduce((s, f) => s + parseInt(f.rating), 0) / data.feedback.length).toFixed(1);
+        const avgRating   = parseFloat(data.feedback[0].avg_rating).toFixed(1);
+        const totalCount  = parseInt(data.feedback[0].total_count);
 
         container.innerHTML = `
           <div class="px-3 pt-3 pb-2 border-bottom bg-light d-flex align-items-center gap-3">
@@ -161,7 +162,7 @@
               <span class="fw-bold ms-1">${avgRating}</span>
               <span class="text-muted small ms-1">/ 5</span>
             </span>
-            <span class="text-muted small">&bull; ${data.feedback.length} review${data.feedback.length !== 1 ? 's' : ''}</span>
+            <span class="text-muted small">&bull; ${totalCount} review${totalCount !== 1 ? 's' : ''}</span>
           </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">

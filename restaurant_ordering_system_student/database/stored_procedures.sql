@@ -421,6 +421,8 @@ $$ LANGUAGE plpgsql;
 -- GET FEEDBACK BY PRODUCT FUNCTION
 -- ============================================================
 
+DROP FUNCTION IF EXISTS get_feedback_by_product(INTEGER);
+
 CREATE OR REPLACE FUNCTION get_feedback_by_product(
     p_product_id INTEGER
 ) RETURNS TABLE(
@@ -431,12 +433,16 @@ CREATE OR REPLACE FUNCTION get_feedback_by_product(
     rating       INTEGER,
     comment      TEXT,
     created_at   TIMESTAMP,
-    updated_at   TIMESTAMP
+    updated_at   TIMESTAMP,
+    total_count  BIGINT,
+    avg_rating   NUMERIC
 ) AS $$
 BEGIN
     RETURN QUERY
     SELECT f.feedback_id, f.member_id, m.username, f.product_id,
-           f.rating, f.comment, f.created_at, f.updated_at
+           f.rating, f.comment, f.created_at, f.updated_at,
+           COUNT(f.feedback_id) OVER ()::BIGINT,
+           ROUND(AVG(f.rating::NUMERIC) OVER (), 1)
     FROM public.feedback f
     JOIN public.member m ON f.member_id = m.member_id
     WHERE f.product_id = p_product_id
