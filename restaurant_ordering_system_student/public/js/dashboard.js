@@ -130,60 +130,14 @@ function updateUserWelcome(user) {
 
 window.addEventListener('popstate', loadDashboardData);
 
-let _pendingCancelOrderId = null;
-
-function updateOrderStatus(orderId) {
+async function updateOrderStatus(orderId) {
     const select = document.getElementById(`status-select-${orderId}`);
     const status = select.value;
-    if (status === 'CANCELLED') {
-        showCancelReasonModal(orderId);
-        return;
-    }
-    performUpdateOrderStatus(orderId, status, null);
-}
-
-function showCancelReasonModal(orderId) {
-    _pendingCancelOrderId = orderId;
-    document.getElementById('reason-out-of-stock').checked = true;
-    document.getElementById('reason-other').checked = false;
-    document.getElementById('other-reason-group').classList.add('d-none');
-    document.getElementById('cancel-reason-text').value = '';
-    document.getElementById('cancel-reason-msg').innerHTML = '';
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('cancelReasonModal')).show();
-}
-
-function toggleOtherReason() {
-    const selected = document.querySelector('input[name="cancelReason"]:checked');
-    const isOther  = selected && selected.value !== 'Out of Stock';
-    document.getElementById('other-reason-group').classList.toggle('d-none', !isOther);
-}
-
-async function confirmCancelOrder() {
-    const selectedRadio = document.querySelector('input[name="cancelReason"]:checked');
-    let reason;
-
-    if (!selectedRadio || selectedRadio.value === 'Out of Stock') {
-        reason = 'Out of Stock';
-    } else {
-        reason = document.getElementById('cancel-reason-text').value.trim();
-        if (!reason) {
-            document.getElementById('cancel-reason-msg').innerHTML =
-                '<div class="alert alert-warning py-1">Please enter a cancellation reason.</div>';
-            return;
-        }
-    }
-
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('cancelReasonModal')).hide();
-    await performUpdateOrderStatus(_pendingCancelOrderId, 'CANCELLED', reason);
-    _pendingCancelOrderId = null;
-}
-
-async function performUpdateOrderStatus(orderId, status, reason) {
     try {
         const res  = await fetch(`/orders/${orderId}/status`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status, reason })
+            body: JSON.stringify({ status })
         });
         const data = await res.json();
         if (data.success) {

@@ -86,7 +86,6 @@
           <td class="text-end">$${parseFloat(o.subtotal).toFixed(2)}</td>
           <td class="text-end">$${parseFloat(o.total_amount).toFixed(2)}</td>
           <td>${escHtml(o.delivery_address || '—')}</td>
-          <td class="text-muted fst-italic">${o.status === 'CANCELLED' ? escHtml(o.cancellation_reason || '—') : ''}</td>
         </tr>
       `).join('');
 
@@ -106,7 +105,6 @@
                     <th class="text-end">Subtotal</th>
                     <th class="text-end">Order Total</th>
                     <th>Delivery Address</th>
-                    <th>Reason</th>
                   </tr>
                 </thead>
                 <tbody>${rows}</tbody>
@@ -117,7 +115,6 @@
                       ${cancelledCount > 0 ? `<span class="text-muted fw-normal ms-2">${cancelledCount} cancelled</span>` : ''})
                     </td>
                     <td class="text-end fw-bold fs-6">$${grandTotal.toFixed(2)}</td>
-                    <td></td>
                     <td></td>
                   </tr>
                 </tfoot>

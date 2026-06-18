@@ -485,7 +485,6 @@ CREATE OR REPLACE FUNCTION get_sale_order_summary(
     order_date          TIMESTAMP,
     total_amount        NUMERIC,
     status              VARCHAR,
-    cancellation_reason TEXT,
     product_count       BIGINT,
     products_ordered    TEXT
 ) AS $$
@@ -514,7 +513,6 @@ BEGIN
             so.order_date,
             so.total_amount,
             so.status,
-            so.cancellation_reason,
             SUM(soi.quantity) AS product_count,
             STRING_AGG(DISTINCT p.name, '', '') AS products_ordered
         FROM public.sale_order so
@@ -537,18 +535,12 @@ BEGIN
     END IF;
 
     sql := sql || '
-        GROUP BY so.order_id, m.username, so.order_date, so.total_amount, so.status, so.cancellation_reason
+        GROUP BY so.order_id, m.username, so.order_date, so.total_amount, so.status
         ORDER BY ' || safe_sort_by || ' ' || safe_sort_order;
 
     RETURN QUERY EXECUTE sql;
 END;
 $$ LANGUAGE plpgsql;
-
-
--- ============================================================
--- SCHEMA CHANGE: add cancellation_reason column (safe to re-run)
--- ============================================================
-ALTER TABLE public.sale_order ADD COLUMN IF NOT EXISTS cancellation_reason TEXT;
 
 
 -- ============================================================
@@ -586,15 +578,13 @@ $$ LANGUAGE plpgsql;
 
 -- ------------------------------------------------------------
 
+DROP FUNCTION IF EXISTS update_order_status(INTEGER, VARCHAR, TEXT);
 DROP FUNCTION IF EXISTS update_order_status(INTEGER, VARCHAR);
 
 CREATE OR REPLACE FUNCTION update_order_status(
     p_order_id INTEGER,
-    p_status   VARCHAR,
-    p_reason   TEXT DEFAULT NULL
+    p_status   VARCHAR
 ) RETURNS TABLE(success BOOLEAN, message TEXT) AS $$
-DECLARE
-    v_product_id INTEGER;
 BEGIN
     IF p_status NOT IN ('PACKING', 'COMPLETED', 'CANCELLED') THEN
         RETURN QUERY SELECT FALSE, 'Invalid status. Must be PACKING, COMPLETED, or CANCELLED.';
@@ -606,26 +596,9 @@ BEGIN
         RETURN;
     END IF;
 
-    IF p_status = 'CANCELLED' AND (p_reason IS NULL OR TRIM(p_reason) = '') THEN
-        RETURN QUERY SELECT FALSE, 'Cancellation reason is required.';
-        RETURN;
-    END IF;
-
     UPDATE public.sale_order
-    SET status = p_status,
-        cancellation_reason = CASE WHEN p_status = 'CANCELLED' THEN TRIM(p_reason) ELSE cancellation_reason END
+    SET status = p_status
     WHERE order_id = p_order_id;
-
-    IF p_status = 'CANCELLED' AND TRIM(p_reason) = 'Out of Stock' THEN
-        SELECT soi.product_id INTO v_product_id
-        FROM public.sale_order_item soi
-        WHERE soi.order_id = p_order_id
-        LIMIT 1;
-
-        IF v_product_id IS NOT NULL THEN
-            UPDATE public.product SET is_available = FALSE WHERE product_id = v_product_id;
-        END IF;
-    END IF;
 
     RETURN QUERY SELECT TRUE, 'Order status updated to ' || p_status || '.';
 END;
@@ -671,7 +644,6 @@ CREATE OR REPLACE FUNCTION get_member_orders(
     status              VARCHAR,
     total_amount        NUMERIC,
     delivery_address    TEXT,
-    cancellation_reason TEXT,
     product_id          INTEGER,
     product_name        VARCHAR,
     quantity            INTEGER,
@@ -686,7 +658,6 @@ BEGIN
         so.status,
         so.total_amount,
         so.delivery_address,
-        so.cancellation_reason,
         p.product_id,
         p.name         AS product_name,
         soi.quantity,

@@ -25,10 +25,10 @@ router.get('/check/:productId', ensureAuthenticated, async (req, res) => {
 // PUT /orders/:orderId/status - admin updates order status
 router.put('/:orderId/status', ensureAuthenticated, ensureAdmin, async (req, res) => {
     try {
-        const { status, reason } = req.body;
+        const { status } = req.body;
         const result = await pool.query(
-            'SELECT * FROM update_order_status($1, $2, $3)',
-            [req.params.orderId, status, reason || null]
+            'SELECT * FROM update_order_status($1, $2)',
+            [req.params.orderId, status]
         );
         res.json(result.rows[0]);
     } catch (err) {

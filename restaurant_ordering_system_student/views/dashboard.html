@@ -148,50 +148,6 @@
         </div>
     </div>
 
-    <!-- Cancel Order Reason Modal -->
-    <div class="modal fade" id="cancelReasonModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Cancel Order — Provide Reason</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Reason for Cancellation</label>
-                        <div class="form-check mb-2">
-                            <input class="form-check-input" type="radio" name="cancelReason"
-                                   id="reason-out-of-stock" value="Out of Stock" checked
-                                   onchange="toggleOtherReason()">
-                            <label class="form-check-label" for="reason-out-of-stock">
-                                Out of Stock
-                                <span class="badge bg-warning text-dark ms-1">Marks product as unavailable</span>
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="cancelReason"
-                                   id="reason-other" value="other"
-                                   onchange="toggleOtherReason()">
-                            <label class="form-check-label" for="reason-other">Other reason</label>
-                        </div>
-                    </div>
-                    <div id="other-reason-group" class="mb-3 d-none">
-                        <label class="form-label">Enter reason:</label>
-                        <textarea class="form-control" id="cancel-reason-text" rows="2"
-                                  placeholder="Enter cancellation reason..."></textarea>
-                    </div>
-                    <div id="cancel-reason-msg"></div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back</button>
-                    <button type="button" class="btn btn-danger" onclick="confirmCancelOrder()">
-                        Confirm Cancellation
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/main.js"></script>
     <script src="/js/dashboard.js"></script>
