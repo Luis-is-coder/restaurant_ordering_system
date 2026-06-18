@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { Feedback, FeedbackResponse } = require('../models/Feedback');
+const Feedback = require('../models/Feedback');
+const FeedbackResponse = require('../models/FeedbackResponse');
 const { ensureAuthenticated } = require('../middleware/auth');
 
 // POST /feedback - create feedback
