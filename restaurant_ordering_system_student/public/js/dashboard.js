@@ -56,7 +56,7 @@ function displayOrders(orders) {
             <td>${order.products_ordered}</td>
             <td>
                 <div class="d-flex gap-1 align-items-center">
-                    <select class="form-select form-select-sm" id="status-select-${order.order_id}" style="width:120px">
+                    <select class="form-select form-select-sm status-select" id="status-select-${order.order_id}">
                         <option value="PACKING"   ${order.status === 'PACKING'   ? 'selected' : ''}>Packing</option>
                         <option value="COMPLETED" ${order.status === 'COMPLETED' ? 'selected' : ''}>Completed</option>
                         <option value="CANCELLED" ${order.status === 'CANCELLED' ? 'selected' : ''}>Cancelled</option>
@@ -141,6 +141,8 @@ async function updateOrderStatus(orderId) {
         });
         const data = await res.json();
         if (data.success) {
+            document.getElementById('status-success-msg').textContent = data.message || 'Order status updated.';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('statusSuccessModal')).show();
             loadDashboardData();
             loadUnavailableProducts();
         } else {

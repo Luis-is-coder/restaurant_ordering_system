@@ -101,6 +101,14 @@ body {
     font-weight: 600;
 }
 
+.success-icon {
+    font-size: 2.8rem;
+}
+
+.status-select {
+    width: 120px;
+}
+
 .member-nav-user {
     color: rgba(255, 255, 255, 0.75);
     font-size: 0.875rem;
