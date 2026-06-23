@@ -316,17 +316,28 @@ CREATE OR REPLACE FUNCTION delete_feedback(
     p_feedback_id INTEGER,
     p_member_id   INTEGER
 ) RETURNS TABLE(success BOOLEAN, message TEXT) AS $$
+DECLARE
+    v_owner_id INTEGER;
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM public.feedback WHERE feedback_id = p_feedback_id) THEN
+
+    SELECT member_id INTO v_owner_id
+    FROM public.feedback
+    WHERE feedback_id = p_feedback_id;
+
+
+    -- Check 1: Feedback exists
+    IF v_owner_id IS NULL THEN
         RETURN QUERY SELECT FALSE, 'Feedback not found.';
         RETURN;
     END IF;
 
-    IF NOT EXISTS (SELECT 1 FROM public.feedback WHERE feedback_id = p_feedback_id AND member_id = p_member_id) THEN
+    -- Check 2: Ownership
+    IF v_owner_id <> p_member_id THEN
         RETURN QUERY SELECT FALSE, 'You can only delete your own feedback.';
         RETURN;
     END IF;
 
+    -- All checks passed, delete feedback
     DELETE FROM public.feedback WHERE feedback_id = p_feedback_id AND member_id = p_member_id;
 
     RETURN QUERY SELECT TRUE, 'Feedback deleted successfully.';
