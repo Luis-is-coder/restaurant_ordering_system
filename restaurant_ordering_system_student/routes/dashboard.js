@@ -3,7 +3,7 @@ const path = require('path');
 const { ensureAuthenticated, ensureAdmin } = require('../middleware/auth');
 const SaleOrder = require('../models/SaleOrder');
 const Product = require('../models/Product');
-const pool = require('../config/database');
+const Feedback = require('../models/Feedback');
 
 const router = express.Router();
 
@@ -16,11 +16,11 @@ router.get('/', ensureAuthenticated, ensureAdmin, (req, res) => {
 router.get('/data', ensureAuthenticated, ensureAdmin, async (req, res) => {
     try {
         const filters = {
-            startDate:       req.query.start_date   || null,
-            endDate:         req.query.end_date     || null,
-            productCategory: req.query.category     || null,
-            sortBy:          req.query.sort_by      || 'order_date',
-            sortOrder:       req.query.sort_order   || 'DESC'
+            startDate:       req.query.start_date || null,
+            endDate:         req.query.end_date   || null,
+            productCategory: req.query.category   || null,
+            sortBy:          req.query.sort_by    || 'order_date',
+            sortOrder:       req.query.sort_order || 'DESC'
         };
 
         const orders     = await SaleOrder.getSummary(filters);
@@ -42,8 +42,8 @@ router.get('/data', ensureAuthenticated, ensureAdmin, async (req, res) => {
 // GET /dashboard/products/unavailable
 router.get('/products/unavailable', ensureAuthenticated, ensureAdmin, async (req, res) => {
     try {
-        const result = await pool.query('SELECT * FROM get_unavailable_products()');
-        res.json({ success: true, products: result.rows });
+        const products = await Product.getUnavailable();
+        res.json({ success: true, products });
     } catch (err) {
         console.error('Error fetching unavailable products:', err);
         res.status(500).json({ success: false, message: 'Failed to fetch unavailable products.' });
@@ -58,8 +58,8 @@ router.get('/feedback', ensureAuthenticated, ensureAdmin, (req, res) => {
 // GET /dashboard/feedback/products — all products with rating stats
 router.get('/feedback/products', ensureAuthenticated, ensureAdmin, async (req, res) => {
     try {
-        const result = await pool.query('SELECT * FROM get_all_products()');
-        res.json({ success: true, products: result.rows, user: { name: req.session.userName } });
+        const products = await Product.findAll();
+        res.json({ success: true, products, user: { name: req.session.userName } });
     } catch (err) {
         console.error('Error fetching feedback products:', err);
         res.status(500).json({ success: false, message: 'Failed to fetch products.' });
@@ -70,11 +70,8 @@ router.get('/feedback/products', ensureAuthenticated, ensureAdmin, async (req, r
 // NOTE: must be defined AFTER /feedback/products to avoid "products" matching :productId
 router.get('/feedback/:productId', ensureAuthenticated, ensureAdmin, async (req, res) => {
     try {
-        const result = await pool.query(
-            'SELECT * FROM get_feedback_by_product($1)',
-            [req.params.productId]
-        );
-        res.json({ success: true, feedback: result.rows });
+        const feedback = await Feedback.getByProduct(req.params.productId);
+        res.json({ success: true, feedback });
     } catch (err) {
         console.error('Error fetching product feedback:', err);
         res.status(500).json({ success: false, message: 'Failed to fetch feedback.' });
@@ -85,11 +82,8 @@ router.get('/feedback/:productId', ensureAuthenticated, ensureAdmin, async (req,
 router.put('/products/:productId/availability', ensureAuthenticated, ensureAdmin, async (req, res) => {
     try {
         const { is_available } = req.body;
-        const result = await pool.query(
-            'SELECT * FROM update_product_availability($1, $2)',
-            [req.params.productId, is_available]
-        );
-        res.json(result.rows[0]);
+        const result = await Product.updateAvailability(req.params.productId, is_available);
+        res.json(result);
     } catch (err) {
         console.error('Error updating product availability:', err);
         res.status(500).json({ success: false, message: 'Failed to update product availability.' });

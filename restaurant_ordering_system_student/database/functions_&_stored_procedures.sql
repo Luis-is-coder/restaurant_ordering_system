@@ -367,6 +367,38 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- ============================================================
+-- GET FEEDBACK BY PRODUCT FUNCTION
+-- ============================================================
+
+DROP FUNCTION IF EXISTS get_feedback_by_product(INTEGER);
+
+CREATE OR REPLACE FUNCTION get_feedback_by_product(
+    p_product_id INTEGER
+) RETURNS TABLE(
+    feedback_id  INTEGER,
+    member_id    INTEGER,
+    username     VARCHAR,
+    product_id   INTEGER,
+    rating       INTEGER,
+    comment      TEXT,
+    created_at   TIMESTAMP,
+    updated_at   TIMESTAMP,
+    total_count  BIGINT,
+    avg_rating   NUMERIC
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT f.feedback_id, f.member_id, m.username, f.product_id,
+        f.rating, f.comment, f.created_at, f.updated_at,
+        (SELECT COUNT(*)::BIGINT FROM public.feedback fb2 WHERE fb2.product_id = p_product_id),
+        (SELECT ROUND(AVG(fb3.rating), 1) FROM public.feedback fb3 WHERE fb3.product_id = p_product_id)
+    FROM public.feedback f
+    JOIN public.member m ON f.member_id = m.member_id
+    WHERE f.product_id = p_product_id
+    ORDER BY f.updated_at DESC;
+END;
+$$ LANGUAGE plpgsql;
 
 -- ============================================================
 -- RESPONSE FUNCTIONS
@@ -442,40 +474,6 @@ BEGIN
     DELETE FROM public.feedback_response WHERE response_id = p_response_id AND member_id = p_member_id;
 
     RETURN QUERY SELECT TRUE, 'Response deleted successfully.';
-END;
-$$ LANGUAGE plpgsql;
-
-
--- ============================================================
--- GET FEEDBACK BY PRODUCT FUNCTION
--- ============================================================
-
-DROP FUNCTION IF EXISTS get_feedback_by_product(INTEGER);
-
-CREATE OR REPLACE FUNCTION get_feedback_by_product(
-    p_product_id INTEGER
-) RETURNS TABLE(
-    feedback_id  INTEGER,
-    member_id    INTEGER,
-    username     VARCHAR,
-    product_id   INTEGER,
-    rating       INTEGER,
-    comment      TEXT,
-    created_at   TIMESTAMP,
-    updated_at   TIMESTAMP,
-    total_count  BIGINT,
-    avg_rating   NUMERIC
-) AS $$
-BEGIN
-    RETURN QUERY
-    SELECT f.feedback_id, f.member_id, m.username, f.product_id,
-           f.rating, f.comment, f.created_at, f.updated_at,
-           COUNT(f.feedback_id) OVER ()::BIGINT,
-           ROUND(AVG(f.rating::NUMERIC) OVER (), 1)
-    FROM public.feedback f
-    JOIN public.member m ON f.member_id = m.member_id
-    WHERE f.product_id = p_product_id
-    ORDER BY f.updated_at DESC;
 END;
 $$ LANGUAGE plpgsql;
 

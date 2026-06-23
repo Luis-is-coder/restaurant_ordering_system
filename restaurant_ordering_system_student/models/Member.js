@@ -8,6 +8,11 @@ class Member {
         return result.rows[0];
     }
 
+    static async findByEmail(email) {
+        const result = await pool.query('SELECT * FROM get_member_by_email($1)', [email]);
+        return result.rows[0];
+    }
+
     static async validatePassword(plainPassword, hashedPassword) {
         return await bcrypt.compare(plainPassword, hashedPassword);
     }

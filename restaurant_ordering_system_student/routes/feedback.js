@@ -17,29 +17,6 @@ router.post('/', ensureAuthenticated, async (req, res) => {
     }
 });
 
-// GET /feedback/my - get all feedback by the logged-in member
-router.get('/my', ensureAuthenticated, async (req, res) => {
-    try {
-        const memberId = req.session.userId;
-        const rows = await Feedback.getByMember(memberId);
-        res.json({ success: true, feedback: rows });
-    } catch (err) {
-        console.error('Error fetching feedback:', err);
-        res.status(500).json({ success: false, message: 'Failed to fetch feedback.' });
-    }
-});
-
-// GET /feedback/product/:productId - get all feedback for a product
-router.get('/product/:productId', ensureAuthenticated, async (req, res) => {
-    try {
-        const rows = await Feedback.getByProduct(req.params.productId);
-        res.json({ success: true, feedback: rows });
-    } catch (err) {
-        console.error('Error fetching product feedback:', err);
-        res.status(500).json({ success: false, message: 'Failed to fetch feedback.' });
-    }
-});
-
 // PUT /feedback/:id - update feedback
 router.put('/:id', ensureAuthenticated, async (req, res) => {
     try {
@@ -62,6 +39,29 @@ router.delete('/:id', ensureAuthenticated, async (req, res) => {
     } catch (err) {
         console.error('Error deleting feedback:', err);
         res.status(500).json({ success: false, message: 'Failed to delete feedback.' });
+    }
+});
+
+// GET /feedback/my - get all feedback by the logged-in member
+router.get('/my', ensureAuthenticated, async (req, res) => {
+    try {
+        const memberId = req.session.userId;
+        const rows = await Feedback.getByMember(memberId);
+        res.json({ success: true, feedback: rows });
+    } catch (err) {
+        console.error('Error fetching feedback:', err);
+        res.status(500).json({ success: false, message: 'Failed to fetch feedback.' });
+    }
+});
+
+// GET /feedback/product/:productId - get all feedback for a product
+router.get('/product/:productId', ensureAuthenticated, async (req, res) => {
+    try {
+        const rows = await Feedback.getByProduct(req.params.productId);
+        res.json({ success: true, feedback: rows });
+    } catch (err) {
+        console.error('Error fetching product feedback:', err);
+        res.status(500).json({ success: false, message: 'Failed to fetch feedback.' });
     }
 });
 
