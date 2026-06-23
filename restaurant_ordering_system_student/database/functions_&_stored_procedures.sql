@@ -218,16 +218,20 @@ CREATE OR REPLACE FUNCTION create_feedback(
     p_comment    TEXT
 ) RETURNS TABLE(success BOOLEAN, message TEXT) AS $$
 BEGIN
+
+    -- Check 1: Validate rating range 
     IF p_rating < 1 OR p_rating > 5 THEN
         RETURN QUERY SELECT FALSE, 'Rating must be between 1 and 5.';
         RETURN;
     END IF;
 
+    -- Check 2: Validate comment is not empty
     IF p_comment IS NULL OR TRIM(p_comment) = '' THEN
         RETURN QUERY SELECT FALSE, 'Comment cannot be empty.';
         RETURN;
     END IF;
 
+    -- Check 3: Ensure the member has completed an order for the product
     IF NOT EXISTS (
         SELECT 1
         FROM public.sale_order so
@@ -240,6 +244,7 @@ BEGIN
         RETURN;
     END IF;
 
+    -- Check 4: Ensure the member has not already submitted feedback for the product
     IF EXISTS (
         SELECT 1 FROM public.feedback
         WHERE member_id = p_member_id AND product_id = p_product_id
@@ -248,6 +253,7 @@ BEGIN
         RETURN;
     END IF;
 
+    -- All checks passed, insert the feedback
     INSERT INTO public.feedback (member_id, product_id, rating, comment)
     VALUES (p_member_id, p_product_id, p_rating, p_comment);
 
