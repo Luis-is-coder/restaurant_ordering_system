@@ -269,27 +269,39 @@ CREATE OR REPLACE FUNCTION update_feedback(
     p_rating      INTEGER,
     p_comment     TEXT
 ) RETURNS TABLE(success BOOLEAN, message TEXT) AS $$
+DECLARE
+    v_owner_id INTEGER;
 BEGIN
+    -- Check 1: Validate rating range
     IF p_rating < 1 OR p_rating > 5 THEN
         RETURN QUERY SELECT FALSE, 'Rating must be between 1 and 5.';
         RETURN;
     END IF;
 
+    -- Check 2: Validate comment
     IF p_comment IS NULL OR TRIM(p_comment) = '' THEN
         RETURN QUERY SELECT FALSE, 'Comment cannot be empty.';
         RETURN;
     END IF;
 
-    IF NOT EXISTS (SELECT 1 FROM public.feedback WHERE feedback_id = p_feedback_id) THEN
+    -- Single query to fetch feedback owner
+    SELECT member_id INTO v_owner_id
+    FROM public.feedback
+    WHERE feedback_id = p_feedback_id;
+
+    -- Check 3: Feedback exists
+    IF v_owner_id IS NULL THEN
         RETURN QUERY SELECT FALSE, 'Feedback not found.';
         RETURN;
     END IF;
 
-    IF NOT EXISTS (SELECT 1 FROM public.feedback WHERE feedback_id = p_feedback_id AND member_id = p_member_id) THEN
+    -- Check 4: Ownership check
+    IF v_owner_id <> p_member_id THEN
         RETURN QUERY SELECT FALSE, 'You can only update your own feedback.';
         RETURN;
     END IF;
 
+    -- All checks passed, update feedback
     UPDATE public.feedback
     SET rating = p_rating, comment = p_comment, updated_at = CURRENT_TIMESTAMP
     WHERE feedback_id = p_feedback_id AND member_id = p_member_id;
