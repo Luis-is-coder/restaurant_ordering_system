@@ -19,7 +19,7 @@
 </head>
 <body>
 
-  <nav class="navbar navbar-expand-lg navbar-dark member-nav">
+  <nav class="navbar navbar-expand-lg navbar-dark member-nav sticky-top">
     <div class="container">
       <a class="navbar-brand" href="/member/products">&#127869; Restaurant Ordering</a>
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#memberNav" aria-controls="memberNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,7 +129,7 @@
         feedbackCache.set(fb.feedback_id, fb);
 
         const edited   = new Date(fb.updated_at) > new Date(fb.created_at);
-        const dateStr  = new Date(fb.updated_at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+        const dateStr  = new Date(fb.updated_at).toLocaleString('en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
         const stars    = renderStars(fb.rating);
 
         const card = document.createElement('div');
