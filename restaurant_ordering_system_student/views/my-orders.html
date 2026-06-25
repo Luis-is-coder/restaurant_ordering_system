@@ -83,7 +83,6 @@
           </td>
           <td class="text-end">${o.quantity}</td>
           <td class="text-end">$${parseFloat(o.unit_price).toFixed(2)}</td>
-          <td class="text-end">$${parseFloat(o.subtotal).toFixed(2)}</td>
           <td class="text-end">$${parseFloat(o.total_amount).toFixed(2)}</td>
           <td>${escHtml(o.delivery_address || '—')}</td>
         </tr>
@@ -102,7 +101,6 @@
                     <th>Product</th>
                     <th class="text-end">Qty</th>
                     <th class="text-end">Unit Price</th>
-                    <th class="text-end">Subtotal</th>
                     <th class="text-end">Order Total</th>
                     <th>Delivery Address</th>
                   </tr>
@@ -110,9 +108,9 @@
                 <tbody>${rows}</tbody>
                 <tfoot class="table-light">
                   <tr>
-                    <td colspan="7" class="text-end fw-semibold">
-                      Grand Total (${activeOrders.length} order${activeOrders.length !== 1 ? 's' : ''}
-                      ${cancelledCount > 0 ? `<span class="text-muted fw-normal ms-2">${cancelledCount} cancelled</span>` : ''})
+                    <td colspan="6" class="text-end fw-semibold">
+                      Grand Total<br>
+                      <span class="fw-normal text-muted" style="font-size:0.85rem;">(${activeOrders.length} completed${cancelledCount > 0 ? `, ${cancelledCount} cancelled` : ''})</span>
                     </td>
                     <td class="text-end fw-bold fs-6">$${grandTotal.toFixed(2)}</td>
                     <td></td>

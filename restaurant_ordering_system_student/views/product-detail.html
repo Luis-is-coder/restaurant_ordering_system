@@ -546,7 +546,7 @@
         const res  = await fetch(`/feedback/${feedbackId}/responses`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ response_text: text })
+          body: JSON.stringify({ responseText: text })
         });
         const data = await res.json();
 

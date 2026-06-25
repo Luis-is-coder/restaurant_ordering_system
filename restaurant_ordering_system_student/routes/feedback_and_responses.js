@@ -68,7 +68,7 @@ router.get('/product/:productId', ensureAuthenticated, async (req, res) => {
 // POST /feedback/:id/responses - create a response
 router.post('/:id/responses',ensureAuthenticated, async (req, res) => {
     try {
-        const { responseText } = req.body;
+        const responseText = req.body.responseText;
         const memberId = req.session.userId;
         const result = await FeedbackResponse.create(req.params.id, memberId, responseText);
         res.json(result);
