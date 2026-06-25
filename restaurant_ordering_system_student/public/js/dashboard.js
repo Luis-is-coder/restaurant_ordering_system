@@ -217,7 +217,7 @@ async function setProductAvailability(productId, isAvailable) {
 
 function formatDate(dateStr) {
     if (!dateStr) return '';
-    return new Date(dateStr).toLocaleDateString('en-SG', {
+    return new Date(dateStr).toLocaleDateString('en-US', {
         day: '2-digit', month: '2-digit', year: 'numeric'
     });
 }

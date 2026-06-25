@@ -15,7 +15,7 @@ app.use(bodyParser.json());
 
 // Session configuration
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'your-secret-key',
+    secret: process.env.SESSION_SECRET || 'your_secret_key',
     resave: false,
     saveUninitialized: false,
 }));
@@ -27,7 +27,7 @@ app.use('/', require('./routes/auth'));
 
 app.use('/dashboard', require('./routes/dashboard'));
 app.use('/products', require('./routes/products'));
-app.use('/feedback', require('./routes/feedback'));
+app.use('/feedback', require('./routes/feedback_and_responses'));
 app.use('/orders', require('./routes/orders'));
 app.use('/member', require('./routes/productsPage'));
 

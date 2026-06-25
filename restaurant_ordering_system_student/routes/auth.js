@@ -47,6 +47,13 @@ router.post('/login', async (req, res) => {
             redirectUrl = '/login';
         }
 
+    // Save session before responding
+    req.session.save((err) => {
+        if (err) {
+            console.error('Session save error:', err);
+            return res.json({ success: false, message: 'Session error' });
+        }
+
         res.json({
             success: true,
             message: 'Login successful',
@@ -58,6 +65,7 @@ router.post('/login', async (req, res) => {
                 role:  user.role
             }
         });
+    });
 
     } catch (error) {
         res.json({ success: false, message: 'An error occurred during login' });

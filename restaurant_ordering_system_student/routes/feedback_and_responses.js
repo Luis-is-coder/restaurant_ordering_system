@@ -66,17 +66,18 @@ router.get('/product/:productId', ensureAuthenticated, async (req, res) => {
 });
 
 // POST /feedback/:id/responses - create a response
-router.post('/:id/responses', ensureAuthenticated, async (req, res) => {
+router.post('/:id/responses',ensureAuthenticated, async (req, res) => {
     try {
-        const { response_text } = req.body;
+        const { responseText } = req.body;
         const memberId = req.session.userId;
-        const result = await FeedbackResponse.create(req.params.id, memberId, response_text);
+        const result = await FeedbackResponse.create(req.params.id, memberId, responseText);
         res.json(result);
     } catch (err) {
         console.error('Error creating response:', err);
         res.status(500).json({ success: false, message: 'Failed to create response.' });
     }
 });
+
 
 // GET /feedback/:id/responses - get all responses for a feedback
 router.get('/:id/responses', ensureAuthenticated, async (req, res) => {
@@ -100,5 +101,6 @@ router.delete('/responses/:responseId', ensureAuthenticated, async (req, res) =>
         res.status(500).json({ success: false, message: 'Failed to delete response.' });
     }
 });
+
 
 module.exports = router;
