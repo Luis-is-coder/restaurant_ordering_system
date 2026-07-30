@@ -7,7 +7,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains check constraints and requires additional setup for migrations.
 model feedback {
   feedbackId       Int                @id @default(autoincrement()) @map("feedback_id")
   memberId         Int                @map("member_id")
@@ -47,9 +47,10 @@ model member {
   feedbackResponse feedbackResponse[]
   memberRole       memberRole[]
   saleOrder        saleOrder[]
+  cart             cart?
 }
 
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains check constraints and requires additional setup for migrations.
 model memberRole {
   memberId Int    @map("member_id")
   role     String @db.VarChar(20)
@@ -69,9 +70,33 @@ model product {
   createdAt     DateTime?       @default(now()) @map("created_at") @db.Timestamp(6)
   feedback      feedback[]
   saleOrderItem saleOrderItem[]
+  cartItem      cartItem[]
 }
 
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart {
+  cartId    Int        @id @default(autoincrement()) @map("cart_id")
+  memberId  Int        @unique @map("member_id")
+  createdAt DateTime?  @default(now()) @map("created_at") @db.Timestamp(6)
+  member    member     @relation(fields: [memberId], references: [memberId], onDelete: Cascade, onUpdate: NoAction)
+  cartItem  cartItem[]
+}
+
+/// I added the quantity > 0 check directly in the migration SQL, because Prisma doesn’t let to put check constraints in the schema file.
+model cartItem {
+  cartItemId Int       @id @default(autoincrement()) @map("cart_item_id")
+  cartId     Int       @map("cart_id")
+  productId  Int       @map("product_id")
+  quantity   Int
+  createdAt  DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt  DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
+  cart       cart      @relation(fields: [cartId], references: [cartId], onDelete: Cascade, onUpdate: NoAction)
+  product    product   @relation(fields: [productId], references: [productId], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([cartId, productId], map: "cart_item_cart_product_unique")
+  @@map("cart_item")
+}
+
+/// This table contains check constraints and requires additional setup for migrations.
 model saleOrder {
   orderId         Int             @id @default(autoincrement()) @map("order_id")
   memberId        Int?            @map("member_id")
@@ -85,7 +110,7 @@ model saleOrder {
   @@map("sale_order")
 }
 
-/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This table contains check constraints and requires additional setup for migrations.
 model saleOrderItem {
   orderItemId Int        @id @default(autoincrement()) @map("order_item_id")
   orderId     Int?       @map("order_id")
