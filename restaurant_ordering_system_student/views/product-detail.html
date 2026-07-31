@@ -79,8 +79,13 @@
       </div>
 
       <!-- Order Action Area (updated dynamically) -->
-      <div class="mt-3 mb-2" id="order-action-area">
-        <button type="button" class="btn btn-success" onclick="openOrderModal()">Order Now</button>
+      <div class="mt-3 mb-2 d-flex align-items-center gap-2" id="order-action-area-row">
+        <div id="order-action-area">
+          <button type="button" class="btn btn-success" onclick="openOrderModal()">Order Now</button>
+        </div>
+        <button type="button" class="btn btn-outline-success" id="add-to-cart-btn" onclick="addToCart(currentProductId, this)">
+          &#128722; Add to Cart
+        </button>
       </div>
 
       <!-- Feedback Section -->
@@ -264,6 +269,10 @@
           <span class="badge ${p.is_available ? 'bg-success' : 'bg-secondary'}">
             ${p.is_available ? 'Available' : 'Unavailable'}
           </span>`;
+
+        const cartBtn = document.getElementById('add-to-cart-btn');
+        cartBtn.disabled = !p.is_available;
+        cartBtn.title = p.is_available ? 'Add to Cart' : 'Currently unavailable';
 
         const count = parseInt(p.review_count) || 0;
         const avg   = parseFloat(p.avg_rating)  || 0;
@@ -684,6 +693,37 @@
       const el = document.getElementById('error-message');
       el.textContent = msg;
       el.style.display = 'block';
+    }
+
+    // One-click add to cart. Adding a product already in the cart just increases
+    // its quantity (see Cart.createCartItems), so this can be clicked repeatedly.
+    async function addToCart(productId, btn) {
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      try {
+        const res  = await fetch('/cart/items', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product_id: productId, quantity: 1 })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          btn.innerHTML = '&#10003; Added';
+          btn.classList.replace('btn-outline-success', 'btn-success');
+          setTimeout(() => {
+            btn.innerHTML = originalHtml;
+            btn.classList.replace('btn-success', 'btn-outline-success');
+            btn.disabled = !(currentProduct && currentProduct.is_available);
+          }, 1200);
+        } else {
+          alert(data.message || 'Failed to add item to cart.');
+          btn.disabled = false;
+        }
+      } catch (err) {
+        alert('Failed to add item to cart.');
+        btn.disabled = false;
+      }
     }
   </script>
 

@@ -1,7 +1,6 @@
 // models/Cart.js
 const prisma = require('../config/prisma');
-const { Prisma } = require('@prisma/client');
-const { ValidationError, NotFoundError, ConflictError } = require('../utils/errors');
+const { ValidationError, NotFoundError } = require('../utils/errors');
 
 class Cart {
     static async _getOrCreateCart(memberId) {
@@ -38,16 +37,13 @@ class Cart {
 
         const cart = await Cart._getOrCreateCart(memberId);
 
-        try {
-            return await prisma.cartItem.create({
-                data: { cartId: cart.cartId, productId: pid, quantity: qty },
-            });
-        } catch (error) {
-            if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-                throw new ConflictError('This item is already in your cart. Please update its quantity instead.');
-            }
-            throw error;
-        }
+        // Adding a product already in the cart increases its quantity instead of failing,
+        // so a one-click "add to cart" action can be repeated on the same product.
+        return prisma.cartItem.upsert({
+            where: { cartId_productId: { cartId: cart.cartId, productId: pid } },
+            create: { cartId: cart.cartId, productId: pid, quantity: qty },
+            update: { quantity: { increment: qty } },
+        });
     }
 
     static async updateCartItems(memberId, cartItemId, quantity) {

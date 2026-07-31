@@ -96,9 +96,17 @@
               </div>
               <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
                 <small class="text-muted">${new Date(p.created_at).toLocaleDateString()}</small>
-                <a href="/member/product-detail?id=${p.product_id}" class="btn btn-primary btn-sm">
-                  View Details
-                </a>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-success btn-sm"
+                    onclick="addToCart(${p.product_id}, this)"
+                    ${p.is_available ? '' : 'disabled'}
+                    title="${p.is_available ? 'Add to Cart' : 'Currently unavailable'}">
+                    &#128722;
+                  </button>
+                  <a href="/member/product-detail?id=${p.product_id}" class="btn btn-primary btn-sm">
+                    View Details
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -126,6 +134,37 @@
       return String(str)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // One-click add to cart. Adding a product already in the cart just increases
+    // its quantity (see Cart.createCartItems), so this can be clicked repeatedly.
+    async function addToCart(productId, btn) {
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      try {
+        const res  = await fetch('/cart/items', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product_id: productId, quantity: 1 })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          btn.innerHTML = '&#10003;';
+          btn.classList.replace('btn-outline-success', 'btn-success');
+          setTimeout(() => {
+            btn.innerHTML = originalHtml;
+            btn.classList.replace('btn-success', 'btn-outline-success');
+            btn.disabled = false;
+          }, 1200);
+        } else {
+          alert(data.message || 'Failed to add item to cart.');
+          btn.disabled = false;
+        }
+      } catch (err) {
+        alert('Failed to add item to cart.');
+        btn.disabled = false;
+      }
     }
   </script>
 </body>
