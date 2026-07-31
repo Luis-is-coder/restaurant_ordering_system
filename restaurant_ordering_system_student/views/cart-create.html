@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add to Cart</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark member-nav sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="/member/products">&#127869; Restaurant Ordering</a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#memberNav" aria-controls="memberNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="memberNav">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a href="/member/products"    class="nav-link member-nav-link">Menu</a></li>
+          <li class="nav-item"><a href="/member/my-orders"   class="nav-link member-nav-link">My Orders</a></li>
+          <li class="nav-item"><a href="/member/my-feedback" class="nav-link member-nav-link">My Reviews</a></li>
+          <li class="nav-item"><a href="/cart/retrieve/all"  class="nav-link member-nav-link active-page">Cart</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <span class="member-nav-user" id="nav-welcome">Welcome</span>
+          <a href="/logout" class="btn btn-danger btn-sm px-3 fw-semibold">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container mt-4" style="max-width: 480px;">
+    <h4 class="mb-3">Add Cart Items</h4>
+
+    <div id="form-msg"></div>
+
+    <form id="add-cart-form" class="card card-body shadow-sm">
+      <div class="mb-3">
+        <label for="product-id" class="form-label fw-semibold">Product Id</label>
+        <input type="number" class="form-control" id="product-id" min="1" step="1" required>
+      </div>
+      <div class="mb-3">
+        <label for="quantity" class="form-label fw-semibold">Quantity</label>
+        <input type="number" class="form-control" id="quantity" min="1" step="1" value="1" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+
+    <p class="mt-3 text-muted small">
+      Not sure of a product's id? <a href="/member/products">Browse the menu</a>.
+    </p>
+    <p class="mt-2">
+      <a href="/cart/retrieve/all">View Shopping Cart &rarr;</a>
+    </p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', init);
+
+    async function init() {
+      const meRes  = await fetch('/member/me');
+      const meData = await meRes.json();
+      if (meData.success) {
+        document.getElementById('nav-welcome').textContent = `Welcome, ${meData.user.userName}`;
+      }
+
+      document.getElementById('add-cart-form').addEventListener('submit', onSubmit);
+    }
+
+    async function onSubmit(e) {
+      e.preventDefault();
+      const productId = document.getElementById('product-id').value;
+      const quantity  = document.getElementById('quantity').value;
+      const msgEl     = document.getElementById('form-msg');
+      msgEl.innerHTML = '';
+
+      try {
+        const res  = await fetch('/cart/items', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product_id: productId, quantity })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          msgEl.innerHTML = '<div class="alert alert-success py-2">Item added to cart. <a href="/cart/retrieve/all" class="alert-link">View cart</a></div>';
+          document.getElementById('add-cart-form').reset();
+          document.getElementById('quantity').value = 1;
+        } else {
+          msgEl.innerHTML = `<div class="alert alert-danger py-2">${escHtml(data.message)}</div>`;
+        }
+      } catch (err) {
+        msgEl.innerHTML = '<div class="alert alert-danger py-2">Failed to add item to cart.</div>';
+      }
+    }
+
+    function escHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+  </script>
+</body>
+</html>
