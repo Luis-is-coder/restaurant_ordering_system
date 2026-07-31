@@ -30,6 +30,7 @@ app.use('/products', require('./routes/products'));
 app.use('/feedback', require('./routes/feedback_and_responses'));
 app.use('/orders', require('./routes/orders'));
 app.use('/member', require('./routes/productsPage'));
+app.use('/cart', require('./routes/cart'));
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
