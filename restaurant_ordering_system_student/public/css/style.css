@@ -114,3 +114,108 @@ body {
     font-size: 0.875rem;
     white-space: nowrap;
 }
+
+/* ── Cart page ──────────────────────────────────── */
+.add-item-btn {
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 0.45rem 1.2rem;
+    border-width: 2px;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.add-item-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+}
+
+.cart-summary-bar {
+    border: none;
+    border-left: 5px solid #198754;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 0.5rem 1.25rem rgba(15, 52, 96, 0.18);
+}
+
+.cart-summary-stats {
+    font-size: 1.05rem;
+    color: #333;
+    row-gap: 0.5rem;
+}
+
+.cart-summary-value {
+    color: #198754;
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+.cart-summary-divider {
+    width: 1px;
+    height: 1.3rem;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.cart-checkout-btn {
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.6rem 1.75rem;
+    letter-spacing: 0.2px;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.cart-checkout-btn:not(:disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(25, 135, 84, 0.35);
+}
+
+.cart-checkout-btn:disabled {
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.add-cart-card {
+    border: none;
+    border-radius: 16px;
+}
+
+.add-cart-title {
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 0;
+}
+
+.add-cart-divider {
+    margin: 1rem 0 1.5rem;
+    opacity: 0.15;
+}
+
+.add-cart-input {
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+}
+
+.add-cart-submit-btn {
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.75rem;
+    letter-spacing: 0.2px;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.add-cart-submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+}
+
+.view-cart-btn {
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 0.5rem 1.5rem;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.view-cart-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+}
