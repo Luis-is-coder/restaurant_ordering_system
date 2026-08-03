@@ -37,8 +37,10 @@
 
     <form id="add-cart-form" class="card card-body shadow-sm">
       <div class="mb-3">
-        <label for="product-id" class="form-label fw-semibold">Product Id</label>
-        <input type="number" class="form-control" id="product-id" min="1" step="1" required>
+        <label for="product-select" class="form-label fw-semibold">Product</label>
+        <select class="form-select" id="product-select" required>
+          <option value="" disabled selected>Loading products...</option>
+        </select>
       </div>
       <div class="mb-3">
         <label for="quantity" class="form-label fw-semibold">Quantity</label>
@@ -47,10 +49,7 @@
       <button type="submit" class="btn btn-primary">Add</button>
     </form>
 
-    <p class="mt-3 text-muted small">
-      Not sure of a product's id? <a href="/member/products">Browse the menu</a>.
-    </p>
-    <p class="mt-2">
+    <p class="mt-3">
       <a href="/cart/retrieve/all">View Shopping Cart &rarr;</a>
     </p>
   </main>
@@ -66,15 +65,42 @@
         document.getElementById('nav-welcome').textContent = `Welcome, ${meData.user.userName}`;
       }
 
+      await loadProductOptions();
       document.getElementById('add-cart-form').addEventListener('submit', onSubmit);
+    }
+
+    async function loadProductOptions() {
+      const select = document.getElementById('product-select');
+      try {
+        const res  = await fetch('/products');
+        const data = await res.json();
+
+        if (!data.success || data.products.length === 0) {
+          select.innerHTML = '<option value="" disabled selected>No products available</option>';
+          return;
+        }
+
+        select.innerHTML = data.products.map(p => `
+          <option value="${p.product_id}" ${p.is_available ? '' : 'disabled'}>
+            ${escHtml(p.name)} — $${parseFloat(p.price).toFixed(2)}${p.is_available ? '' : ' (Unavailable)'}
+          </option>
+        `).join('');
+      } catch (err) {
+        select.innerHTML = '<option value="" disabled selected>Failed to load products</option>';
+      }
     }
 
     async function onSubmit(e) {
       e.preventDefault();
-      const productId = document.getElementById('product-id').value;
+      const productId = document.getElementById('product-select').value;
       const quantity  = document.getElementById('quantity').value;
       const msgEl     = document.getElementById('form-msg');
       msgEl.innerHTML = '';
+
+      if (!productId) {
+        msgEl.innerHTML = '<div class="alert alert-danger py-2">Please select a product.</div>';
+        return;
+      }
 
       try {
         const res  = await fetch('/cart/items', {
@@ -86,7 +112,6 @@
 
         if (data.success) {
           msgEl.innerHTML = '<div class="alert alert-success py-2">Item added to cart. <a href="/cart/retrieve/all" class="alert-link">View cart</a></div>';
-          document.getElementById('add-cart-form').reset();
           document.getElementById('quantity').value = 1;
         } else {
           msgEl.innerHTML = `<div class="alert alert-danger py-2">${escHtml(data.message)}</div>`;
