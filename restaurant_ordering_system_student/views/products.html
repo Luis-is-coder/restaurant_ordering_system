@@ -44,9 +44,11 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
+    let cartItems = {}; // productId -> { cartItemId, quantity }
+
     document.addEventListener('DOMContentLoaded', () => {
       fetchUser();
-      fetchProducts();
+      loadProductsAndCart();
     });
 
     async function fetchUser() {
@@ -59,63 +61,90 @@
       } catch (_) {}
     }
 
-    async function fetchProducts() {
+    async function loadProductsAndCart() {
       try {
-        const response = await fetch('/products');
-        const data     = await response.json();
-        const grid     = document.getElementById('product-grid');
-        const noMsg    = document.getElementById('no-products');
+        const [productsRes, cartRes] = await Promise.all([
+          fetch('/products'),
+          fetch('/cart/items')
+        ]);
+        const productsData = await productsRes.json();
+        const cartData     = await cartRes.json();
 
-        if (!data.success || data.products.length === 0) {
-          noMsg.classList.remove('d-none');
-          return;
+        cartItems = {};
+        if (cartData.success) {
+          cartData.items.forEach(item => {
+            cartItems[item.productId] = { cartItemId: item.cartItemId, quantity: item.quantity };
+          });
         }
 
-        grid.innerHTML = data.products.map(p => `
-          <div class="col">
-            <div class="card h-100">
-              <div class="card-body d-flex flex-column">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                  <h5 class="card-title mb-0">${escHtml(p.name)}</h5>
-                  <span class="badge ${p.is_available ? 'bg-success' : 'bg-secondary'} ms-2 flex-shrink-0">
-                    ${p.is_available ? 'Available' : 'Unavailable'}
-                  </span>
-                </div>
-                <p class="card-text text-muted small flex-grow-1">${escHtml(p.description || '—')}</p>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                  <span class="badge bg-light text-dark border">${escHtml(p.category || '—')}</span>
-                  <span class="fw-bold text-success fs-5">$${parseFloat(p.price).toFixed(2)}</span>
-                </div>
-                <div class="mt-2 d-flex align-items-center gap-1">
-                  ${renderStars(p.avg_rating)}
-                  <small class="text-muted ms-1">
-                    ${p.avg_rating ? parseFloat(p.avg_rating).toFixed(1) : '—'}
-                    <span class="ms-1">(${p.review_count || 0})</span>
-                  </small>
-                </div>
-              </div>
-              <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
-                <small class="text-muted">${new Date(p.created_at).toLocaleDateString()}</small>
-                <div class="d-flex gap-2">
-                  <button type="button" class="btn btn-outline-success btn-sm"
-                    onclick="addToCart(${p.product_id}, this)"
-                    ${p.is_available ? '' : 'disabled'}
-                    title="${p.is_available ? 'Add to Cart' : 'Currently unavailable'}">
-                    &#128722;
-                  </button>
-                  <a href="/member/product-detail?id=${p.product_id}" class="btn btn-primary btn-sm">
-                    View Details
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        `).join('');
-
+        renderProducts(productsData);
       } catch (error) {
         console.error('Error fetching products:', error);
         alert('Failed to load products.');
       }
+    }
+
+    function renderProducts(data) {
+      const grid  = document.getElementById('product-grid');
+      const noMsg = document.getElementById('no-products');
+
+      if (!data.success || data.products.length === 0) {
+        noMsg.classList.remove('d-none');
+        return;
+      }
+
+      grid.innerHTML = data.products.map(p => {
+        const qty = cartItems[p.product_id] ? cartItems[p.product_id].quantity : 0;
+        return `
+        <div class="col">
+          <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="card-title mb-0">${escHtml(p.name)}</h5>
+                <span class="badge ${p.is_available ? 'bg-success' : 'bg-secondary'} ms-2 flex-shrink-0">
+                  ${p.is_available ? 'Available' : 'Unavailable'}
+                </span>
+              </div>
+              <p class="card-text text-muted small flex-grow-1">${escHtml(p.description || '—')}</p>
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <span class="badge bg-light text-dark border">${escHtml(p.category || '—')}</span>
+                <span class="fw-bold text-success fs-5">$${parseFloat(p.price).toFixed(2)}</span>
+              </div>
+              <div class="mt-2 d-flex align-items-center gap-1">
+                ${renderStars(p.avg_rating)}
+                <small class="text-muted ms-1">
+                  ${p.avg_rating ? parseFloat(p.avg_rating).toFixed(1) : '—'}
+                  <span class="ms-1">(${p.review_count || 0})</span>
+                </small>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
+              <small class="text-muted">${new Date(p.created_at).toLocaleDateString()}</small>
+              <div class="d-flex align-items-center gap-1">
+                <button type="button" class="btn btn-outline-secondary btn-sm cart-step-btn"
+                  onclick="adjustQuantity(${p.product_id}, -1, this)"
+                  id="cart-minus-${p.product_id}"
+                  ${qty > 0 ? '' : 'disabled'}
+                  title="Decrease quantity">&minus;</button>
+                <span class="cart-icon-wrap">
+                  <span class="btn btn-outline-success btn-sm cart-icon-display" title="Items in cart">
+                    &#128722;
+                  </span>
+                  <span class="cart-qty-badge ${qty > 0 ? '' : 'd-none'}" id="cart-qty-badge-${p.product_id}">${qty}</span>
+                </span>
+                <button type="button" class="btn btn-outline-success btn-sm cart-step-btn"
+                  onclick="adjustQuantity(${p.product_id}, 1, this)"
+                  ${p.is_available ? '' : 'disabled'}
+                  title="Increase quantity">&plus;</button>
+                <a href="/member/product-detail?id=${p.product_id}" class="btn btn-primary btn-sm ms-2">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      }).join('');
     }
 
     function renderStars(avg) {
@@ -136,34 +165,72 @@
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    // One-click add to cart. Adding a product already in the cart just increases
-    // its quantity (see Cart.createCartItems), so this can be clicked repeatedly.
-    async function addToCart(productId, btn) {
-      const originalHtml = btn.innerHTML;
+    // Shared handler for the +/- stepper buttons (the cart icon is a passive
+    // display only). Once an item exists in the cart, both + and - go through the
+    // update endpoint (PUT), adjusting quantity by `delta`. POST is only used to
+    // create the very first unit, and DELETE is used when a decrement would take
+    // quantity to zero.
+    async function adjustQuantity(productId, delta, btn) {
       btn.disabled = true;
+
+      const existing   = cartItems[productId];
+      const currentQty = existing ? existing.quantity : 0;
+      const newQty     = currentQty + delta;
+
       try {
-        const res  = await fetch('/cart/items', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ product_id: productId, quantity: 1 })
-        });
+        let res;
+        if (newQty <= 0) {
+          if (!existing) {
+            btn.disabled = false;
+            return;
+          }
+          res = await fetch(`/cart/items/${existing.cartItemId}`, { method: 'DELETE' });
+        } else if (existing) {
+          res = await fetch(`/cart/items/${existing.cartItemId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ quantity: newQty })
+          });
+        } else {
+          res = await fetch('/cart/items', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId, quantity: newQty })
+          });
+        }
         const data = await res.json();
 
-        if (data.success) {
-          btn.innerHTML = '&#10003;';
-          btn.classList.replace('btn-outline-success', 'btn-success');
-          setTimeout(() => {
-            btn.innerHTML = originalHtml;
-            btn.classList.replace('btn-success', 'btn-outline-success');
-            btn.disabled = false;
-          }, 1200);
-        } else {
-          alert(data.message || 'Failed to add item to cart.');
+        if (!data.success) {
+          alert(data.message || 'Failed to update cart.');
           btn.disabled = false;
+          return;
         }
+
+        if (newQty <= 0) {
+          delete cartItems[productId];
+        } else {
+          cartItems[productId] = { cartItemId: data.item.cartItemId, quantity: data.item.quantity };
+        }
+        updateCartUI(productId);
       } catch (err) {
-        alert('Failed to add item to cart.');
-        btn.disabled = false;
+        alert('Failed to update cart.');
+      }
+      btn.disabled = false;
+    }
+
+    function updateCartUI(productId) {
+      const entry = cartItems[productId];
+      const qty   = entry ? entry.quantity : 0;
+
+      const badge = document.getElementById(`cart-qty-badge-${productId}`);
+      if (badge) {
+        badge.textContent = qty;
+        badge.classList.toggle('d-none', qty <= 0);
+      }
+
+      const minusBtn = document.getElementById(`cart-minus-${productId}`);
+      if (minusBtn) {
+        minusBtn.disabled = qty <= 0;
       }
     }
   </script>
