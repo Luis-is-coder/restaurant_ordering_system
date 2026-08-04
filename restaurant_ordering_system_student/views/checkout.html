@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark member-nav sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="/member/products">&#127869; Restaurant Ordering</a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#memberNav" aria-controls="memberNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="memberNav">
+        <ul class="navbar-nav mx-auto gap-1">
+          <li class="nav-item"><a href="/member/products"    class="nav-link member-nav-link">Menu</a></li>
+          <li class="nav-item"><a href="/member/my-orders"   class="nav-link member-nav-link">My Orders</a></li>
+          <li class="nav-item"><a href="/member/my-feedback" class="nav-link member-nav-link">My Reviews</a></li>
+          <li class="nav-item"><a href="/cart/retrieve/all"  class="nav-link member-nav-link active-page">Cart</a></li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <span class="member-nav-user" id="nav-welcome">Welcome</span>
+          <a href="/logout" class="btn btn-danger btn-sm px-3 fw-semibold">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container mt-4" style="max-width: 720px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Checkout</h4>
+      <a href="/cart/retrieve/all" class="btn btn-outline-secondary btn-sm">&larr; Back to Cart</a>
+    </div>
+
+    <div id="page-msg"></div>
+
+    <div id="checkout-content" class="d-none">
+      <div class="card shadow-sm">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+              <thead class="table-dark">
+                <tr>
+                  <th>Product</th>
+                  <th class="text-center">Quantity</th>
+                  <th class="text-end">Subtotal</th>
+                  <th>Discount</th>
+                  <th class="text-end">After Discount</th>
+                </tr>
+              </thead>
+              <tbody id="checkout-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card cart-summary-bar mt-3">
+        <div class="checkout-totals">
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted">Original Subtotal</span>
+            <span id="sum-original">$0.00</span>
+          </div>
+          <div class="d-flex justify-content-between py-1" id="row-product-discount">
+            <span class="text-muted">Product Discounts</span>
+            <span id="sum-product-discount" class="text-success">-$0.00</span>
+          </div>
+          <div class="d-flex justify-content-between py-1 d-none" id="row-cart-discount">
+            <span class="text-muted" id="cart-discount-label">Cart Discount</span>
+            <span id="sum-cart-discount" class="text-success">-$0.00</span>
+          </div>
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted" id="delivery-label">Delivery Fee</span>
+            <span id="sum-delivery">$0.00</span>
+          </div>
+          <hr class="my-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Grand Total</span>
+            <span id="sum-grand-total" class="cart-summary-value" style="font-size: 1.4rem;">$0.00</span>
+          </div>
+          <button type="button" class="btn btn-success btn-lg w-100 mt-3 cart-checkout-btn" disabled title="Order placement coming soon">
+            Place Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', init);
+
+    async function init() {
+      const meRes  = await fetch('/member/me');
+      const meData = await meRes.json();
+      if (meData.success) {
+        document.getElementById('nav-welcome').textContent = `Welcome, ${meData.user.userName}`;
+      }
+      await loadCheckout();
+    }
+
+    async function loadCheckout() {
+      const msgEl     = document.getElementById('page-msg');
+      const contentEl = document.getElementById('checkout-content');
+      msgEl.innerHTML = '';
+
+      try {
+        const res  = await fetch('/checkout/summary');
+        const data = await res.json();
+
+        if (!data.success) {
+          contentEl.classList.add('d-none');
+          msgEl.innerHTML = `<div class="alert alert-info">${escHtml(data.message)} <a href="/cart/create" class="alert-link">Add an item</a> to get started.</div>`;
+          return;
+        }
+
+        contentEl.classList.remove('d-none');
+        renderCheckout(data.summary);
+      } catch (err) {
+        contentEl.classList.add('d-none');
+        msgEl.innerHTML = '<div class="alert alert-danger">Failed to load checkout summary.</div>';
+      }
+    }
+
+    function renderCheckout(summary) {
+      const rows = document.getElementById('checkout-rows');
+      rows.innerHTML = summary.items.map(item => `
+        <tr>
+          <td>${escHtml(item.productName)}</td>
+          <td class="text-center">${item.quantity}</td>
+          <td class="text-end">$${item.subtotalPrice.toFixed(2)}</td>
+          <td>
+            ${item.appliedDiscount
+              ? `<span class="badge bg-success-subtle text-success-emphasis">${escHtml(item.appliedDiscount.description)}</span>`
+              : '<span class="text-muted">&mdash;</span>'}
+          </td>
+          <td class="text-end">$${item.discountedSubtotal.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('sum-original').textContent = `$${summary.originalSubtotal.toFixed(2)}`;
+
+      const productDiscountRow = document.getElementById('row-product-discount');
+      if (summary.productDiscountTotal > 0) {
+        productDiscountRow.classList.remove('d-none');
+        document.getElementById('sum-product-discount').textContent = `-$${summary.productDiscountTotal.toFixed(2)}`;
+      } else {
+        productDiscountRow.classList.add('d-none');
+      }
+
+      const cartDiscountRow = document.getElementById('row-cart-discount');
+      if (summary.cartValueDiscount) {
+        cartDiscountRow.classList.remove('d-none');
+        document.getElementById('cart-discount-label').textContent = summary.cartValueDiscount.description;
+        document.getElementById('sum-cart-discount').textContent = `-$${summary.cartValueDiscount.amount.toFixed(2)}`;
+      } else {
+        cartDiscountRow.classList.add('d-none');
+      }
+
+      document.getElementById('delivery-label').textContent = summary.deliveryTierDescription
+        ? `Delivery Fee (${summary.deliveryTierDescription})`
+        : 'Delivery Fee';
+      document.getElementById('sum-delivery').textContent = summary.deliveryFee > 0
+        ? `$${summary.deliveryFee.toFixed(2)}`
+        : 'Free';
+
+      document.getElementById('sum-grand-total').textContent = `$${summary.grandTotal.toFixed(2)}`;
+    }
+
+    function escHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+  </script>
+</body>
+</html>

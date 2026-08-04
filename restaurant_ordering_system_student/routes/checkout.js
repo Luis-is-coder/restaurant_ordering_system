@@ -1,0 +1,10 @@
+// routes/checkout.js
+const express = require('express');
+const router = express.Router();
+const CheckoutController = require('../controllers/checkoutController');
+const { ensureAuthenticated } = require('../middleware/auth');
+
+router.get('/', ensureAuthenticated, CheckoutController.showCheckoutPage);
+router.get('/summary', ensureAuthenticated, CheckoutController.getCheckoutSummary);
+
+module.exports = router;

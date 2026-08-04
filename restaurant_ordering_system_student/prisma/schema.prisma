@@ -61,16 +61,17 @@ model memberRole {
 }
 
 model product {
-  productId     Int             @id @default(autoincrement()) @map("product_id")
-  name          String          @db.VarChar(100)
-  description   String?
-  price         Decimal         @db.Decimal(10, 2)
-  category      String?         @db.VarChar(50)
-  isAvailable   Boolean?        @default(true) @map("is_available")
-  createdAt     DateTime?       @default(now()) @map("created_at") @db.Timestamp(6)
-  feedback      feedback[]
-  saleOrderItem saleOrderItem[]
-  cartItem      cartItem[]
+  productId            Int                    @id @default(autoincrement()) @map("product_id")
+  name                 String                 @db.VarChar(100)
+  description          String?
+  price                Decimal                @db.Decimal(10, 2)
+  category             String?                @db.VarChar(50)
+  isAvailable          Boolean?               @default(true) @map("is_available")
+  createdAt            DateTime?              @default(now()) @map("created_at") @db.Timestamp(6)
+  feedback             feedback[]
+  saleOrderItem        saleOrderItem[]
+  cartItem             cartItem[]
+  productDiscountRule  productDiscountRule[]
 }
 
 model cart {
@@ -94,6 +95,37 @@ model cartItem {
 
   @@unique([cartId, productId], map: "cart_item_cart_product_unique")
   @@map("cart_item")
+}
+
+/// discount_type is either 'QUANTITY' (productId + minQuantity set, minCartValue null) or
+/// 'CART_VALUE' (minCartValue set, productId + minQuantity null). Enforced via a manually
+/// added CHECK constraint in the migration SQL, since Prisma can't express it in the schema.
+model productDiscountRule {
+  discountId      Int       @id @default(autoincrement()) @map("discount_id")
+  discountType    String    @map("discount_type") @db.VarChar(20)
+  productId       Int?      @map("product_id")
+  minQuantity     Int?      @map("min_quantity")
+  minCartValue    Decimal?  @map("min_cart_value") @db.Decimal(10, 2)
+  discountPercent Decimal   @map("discount_percent") @db.Decimal(5, 2)
+  description     String?   @db.VarChar(150)
+  isActive        Boolean   @default(true) @map("is_active")
+  createdAt       DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  product         product?  @relation(fields: [productId], references: [productId], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("product_discount_rule")
+}
+
+/// A tier covers cart values in [minCartValue, maxCartValue); maxCartValue null means "and above".
+model deliveryFeeRule {
+  ruleId       Int       @id @default(autoincrement()) @map("rule_id")
+  minCartValue Decimal   @map("min_cart_value") @db.Decimal(10, 2)
+  maxCartValue Decimal?  @map("max_cart_value") @db.Decimal(10, 2)
+  deliveryFee  Decimal   @map("delivery_fee") @db.Decimal(10, 2)
+  description  String?   @db.VarChar(150)
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@map("delivery_fee_rule")
 }
 
 /// This table contains check constraints and requires additional setup for migrations.
