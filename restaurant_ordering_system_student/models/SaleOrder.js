@@ -59,8 +59,11 @@ class SaleOrder {
 
     // Calls the place_orders stored procedure, which processes the member's cart into
     // a sale order (see database/place_orders.sql for the transaction handling).
-    static async placeOrders(memberId) {
-        const result = await pool.query('CALL place_orders($1, NULL, NULL, NULL)', [memberId]);
+    static async placeOrders(memberId, deliveryAddress) {
+        const result = await pool.query(
+            'CALL place_orders($1, $2, NULL, NULL, NULL)',
+            [memberId, deliveryAddress]
+        );
         const row = result.rows[0];
         return {
             orderId: row.p_order_id,

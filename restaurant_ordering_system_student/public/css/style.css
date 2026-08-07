@@ -260,3 +260,10 @@ body {
     cursor: default;
     pointer-events: none;
 }
+
+.cart-stepper-caption {
+    font-size: 0.68rem;
+    line-height: 1.2;
+    margin-bottom: 2px;
+    white-space: nowrap;
+}

@@ -17,8 +17,14 @@
 -- No discount eligibility/calculation logic belongs here - this procedure only turns
 -- cart items into sale orders and sale order items.
 
+-- Changing the IN-parameter list creates a new procedure identity in Postgres rather
+-- than replacing the old one, so the previous single-argument overload must be dropped
+-- explicitly - otherwise both versions would exist side by side.
+DROP PROCEDURE IF EXISTS place_orders(INTEGER);
+
 CREATE OR REPLACE PROCEDURE place_orders(
     IN  p_member_id         INTEGER,
+    IN  p_delivery_address  TEXT,
     OUT p_order_id          INTEGER,
     OUT p_ordered_count     INTEGER,
     OUT p_unavailable_count INTEGER
@@ -50,8 +56,8 @@ BEGIN
         BEGIN
             IF v_item.is_available THEN
                 IF p_order_id IS NULL THEN
-                    INSERT INTO sale_order (member_id, total_amount, status)
-                    VALUES (p_member_id, 0, 'PACKING')
+                    INSERT INTO sale_order (member_id, total_amount, status, delivery_address)
+                    VALUES (p_member_id, 0, 'PACKING', p_delivery_address)
                     RETURNING order_id INTO p_order_id;
                 END IF;
 

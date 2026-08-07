@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict PNHVpSvZtyophghPj9yeZOvkzDPGA5RopXg4JivQRLih2enUEJpXkgQDzAXLqvH
+\restrict XgKt9IhahMwPbCaCXBZAsjfQr5SMj3mndvicI2dk3MR93iuaCAXmc4WjqgZQIQM
 
 -- Dumped from database version 18.4
 -- Dumped by pg_dump version 18.4
@@ -545,10 +545,10 @@ $$;
 
 
 --
--- Name: place_orders(integer); Type: PROCEDURE; Schema: public; Owner: -
+-- Name: place_orders(integer, text); Type: PROCEDURE; Schema: public; Owner: -
 --
 
-CREATE PROCEDURE public.place_orders(IN p_member_id integer, OUT p_order_id integer, OUT p_ordered_count integer, OUT p_unavailable_count integer)
+CREATE PROCEDURE public.place_orders(IN p_member_id integer, IN p_delivery_address text, OUT p_order_id integer, OUT p_ordered_count integer, OUT p_unavailable_count integer)
     LANGUAGE plpgsql
     AS $$
 DECLARE
@@ -576,8 +576,8 @@ BEGIN
         BEGIN
             IF v_item.is_available THEN
                 IF p_order_id IS NULL THEN
-                    INSERT INTO sale_order (member_id, total_amount, status)
-                    VALUES (p_member_id, 0, 'PACKING')
+                    INSERT INTO sale_order (member_id, total_amount, status, delivery_address)
+                    VALUES (p_member_id, 0, 'PACKING', p_delivery_address)
                     RETURNING order_id INTO p_order_id;
                 END IF;
 
@@ -1426,5 +1426,5 @@ ALTER TABLE ONLY public.sale_order
 -- PostgreSQL database dump complete
 --
 
-\unrestrict PNHVpSvZtyophghPj9yeZOvkzDPGA5RopXg4JivQRLih2enUEJpXkgQDzAXLqvH
+\unrestrict XgKt9IhahMwPbCaCXBZAsjfQr5SMj3mndvicI2dk3MR93iuaCAXmc4WjqgZQIQM
 

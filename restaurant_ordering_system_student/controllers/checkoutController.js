@@ -19,7 +19,11 @@ class CheckoutController {
 
     static async placeOrder(req, res) {
         try {
-            const result = await SaleOrder.placeOrders(req.session.userId);
+            const deliveryAddress = (req.body.delivery_address || '').trim();
+            if (!deliveryAddress) {
+                return res.status(400).json({ success: false, message: 'Please enter a delivery address.' });
+            }
+            const result = await SaleOrder.placeOrders(req.session.userId, deliveryAddress);
             res.json({ success: true, result });
         } catch (err) {
             CheckoutController._handleError(res, err, 'Failed to place order.');

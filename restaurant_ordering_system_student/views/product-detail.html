@@ -83,9 +83,19 @@
         <div id="order-action-area">
           <button type="button" class="btn btn-success" onclick="openOrderModal()">Order Now</button>
         </div>
-        <button type="button" class="btn btn-outline-success" id="add-to-cart-btn" onclick="addToCart(currentProductId, this)">
-          &#128722; Add to Cart
-        </button>
+        <div class="d-flex flex-column align-items-center">
+          <small class="text-muted cart-stepper-caption">Add to Cart</small>
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" class="btn btn-outline-secondary btn-sm cart-step-btn" id="cart-minus-btn"
+              onclick="adjustQuantity(currentProductId, -1, this)" disabled title="Decrease quantity">&minus;</button>
+            <span class="cart-icon-wrap">
+              <span class="btn btn-outline-success cart-icon-display" title="Items in cart">&#128722;</span>
+              <span class="cart-qty-badge d-none" id="cart-qty-badge">0</span>
+            </span>
+            <button type="button" class="btn btn-outline-success btn-sm cart-step-btn" id="cart-plus-btn"
+              onclick="adjustQuantity(currentProductId, 1, this)" title="Increase quantity">&plus;</button>
+          </div>
+        </div>
       </div>
 
       <!-- Feedback Section -->
@@ -212,6 +222,7 @@
     let editModal;
     let orderModal;
     const feedbackCache = new Map();
+    let cartItems = {}; // productId -> { cartItemId, quantity }
 
     document.addEventListener('DOMContentLoaded', async () => {
       editModal  = new bootstrap.Modal(document.getElementById('editFeedbackModal'));
@@ -228,7 +239,7 @@
         return;
       }
 
-      await Promise.all([fetchProductDetail(), fetchCurrentUser()]);
+      await Promise.all([fetchProductDetail(), fetchCurrentUser(), loadCartState()]);
       await loadFeedback();
     });
 
@@ -270,9 +281,9 @@
             ${p.is_available ? 'Available' : 'Unavailable'}
           </span>`;
 
-        const cartBtn = document.getElementById('add-to-cart-btn');
-        cartBtn.disabled = !p.is_available;
-        cartBtn.title = p.is_available ? 'Add to Cart' : 'Currently unavailable';
+        const plusBtn = document.getElementById('cart-plus-btn');
+        plusBtn.disabled = !p.is_available;
+        plusBtn.title = p.is_available ? 'Increase quantity' : 'Currently unavailable';
 
         const count = parseInt(p.review_count) || 0;
         const avg   = parseFloat(p.avg_rating)  || 0;
@@ -317,10 +328,7 @@
           actionArea.innerHTML = `
             <div class="alert alert-warning d-flex justify-content-between align-items-center py-2 mb-0">
               <span>&#9203; <strong>Your order is currently being packed.</strong></span>
-              <div class="d-flex gap-2">
-                <a href="/member/my-orders" class="btn btn-outline-secondary btn-sm">View Orders</a>
-                <button class="btn btn-outline-danger btn-sm" onclick="cancelOrder(${orderData.packingOrderId})">Cancel Order</button>
-              </div>
+              <a href="/member/my-orders" class="btn btn-outline-secondary btn-sm">View / Cancel Orders</a>
             </div>`;
         } else if (orderData.hasCompleted) {
           actionArea.innerHTML = `
@@ -588,22 +596,6 @@
       });
     }
 
-    async function cancelOrder(orderId) {
-      showConfirmModal('Cancel this order?', async () => {
-        try {
-          const res  = await fetch(`/orders/${orderId}/cancel`, { method: 'PUT' });
-          const data = await res.json();
-          if (data.success) {
-            await loadFeedback();
-          } else {
-            showConfirmModal(data.message, null);
-          }
-        } catch (e) {
-          showConfirmModal('Failed to cancel order.', null);
-        }
-      });
-    }
-
     function openOrderModal() {
       document.getElementById('order-quantity').value = 1;
       document.getElementById('order-address').value  = '';
@@ -695,34 +687,88 @@
       el.style.display = 'block';
     }
 
-    // One-click add to cart. Adding a product already in the cart just increases
-    // its quantity (see Cart.createCartItems), so this can be clicked repeatedly.
-    async function addToCart(productId, btn) {
-      const originalHtml = btn.innerHTML;
-      btn.disabled = true;
+    async function loadCartState() {
       try {
-        const res  = await fetch('/cart/items', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ product_id: productId, quantity: 1 })
-        });
+        const res  = await fetch('/cart/items');
+        const data = await res.json();
+        cartItems = {};
+        if (data.success) {
+          data.items.forEach(item => {
+            cartItems[item.productId] = { cartItemId: item.cartItemId, quantity: item.quantity };
+          });
+        }
+        updateCartUI(currentProductId);
+      } catch (e) {
+        console.error('Error loading cart state:', e);
+      }
+    }
+
+    // Shared handler for the +/- stepper buttons (the cart icon is a passive display
+    // only, same as on the menu page). Once an item exists in the cart, both + and -
+    // go through the update endpoint (PUT), adjusting quantity by `delta`. POST is
+    // only used to create the very first unit, and DELETE is used when a decrement
+    // would take quantity to zero.
+    async function adjustQuantity(productId, delta, btn) {
+      btn.disabled = true;
+
+      const existing   = cartItems[productId];
+      const currentQty = existing ? existing.quantity : 0;
+      const newQty     = currentQty + delta;
+
+      try {
+        let res;
+        if (newQty <= 0) {
+          if (!existing) {
+            btn.disabled = false;
+            return;
+          }
+          res = await fetch(`/cart/items/${existing.cartItemId}`, { method: 'DELETE' });
+        } else if (existing) {
+          res = await fetch(`/cart/items/${existing.cartItemId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ quantity: newQty })
+          });
+        } else {
+          res = await fetch('/cart/items', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId, quantity: newQty })
+          });
+        }
         const data = await res.json();
 
-        if (data.success) {
-          btn.innerHTML = '&#10003; Added';
-          btn.classList.replace('btn-outline-success', 'btn-success');
-          setTimeout(() => {
-            btn.innerHTML = originalHtml;
-            btn.classList.replace('btn-success', 'btn-outline-success');
-            btn.disabled = !(currentProduct && currentProduct.is_available);
-          }, 1200);
-        } else {
-          alert(data.message || 'Failed to add item to cart.');
+        if (!data.success) {
+          alert(data.message || 'Failed to update cart.');
           btn.disabled = false;
+          return;
         }
+
+        if (newQty <= 0) {
+          delete cartItems[productId];
+        } else {
+          cartItems[productId] = { cartItemId: data.item.cartItemId, quantity: data.item.quantity };
+        }
+        updateCartUI(productId);
       } catch (err) {
-        alert('Failed to add item to cart.');
-        btn.disabled = false;
+        alert('Failed to update cart.');
+      }
+      btn.disabled = false;
+    }
+
+    function updateCartUI(productId) {
+      const entry = cartItems[productId];
+      const qty   = entry ? entry.quantity : 0;
+
+      const badge = document.getElementById('cart-qty-badge');
+      if (badge) {
+        badge.textContent = qty;
+        badge.classList.toggle('d-none', qty <= 0);
+      }
+
+      const minusBtn = document.getElementById('cart-minus-btn');
+      if (minusBtn) {
+        minusBtn.disabled = qty <= 0;
       }
     }
   </script>
