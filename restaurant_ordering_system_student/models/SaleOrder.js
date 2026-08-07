@@ -56,6 +56,18 @@ class SaleOrder {
         );
         return result.rows[0];
     }
+
+    // Calls the place_orders stored procedure, which processes the member's cart into
+    // a sale order (see database/place_orders.sql for the transaction handling).
+    static async placeOrders(memberId) {
+        const result = await pool.query('CALL place_orders($1, NULL, NULL, NULL)', [memberId]);
+        const row = result.rows[0];
+        return {
+            orderId: row.p_order_id,
+            orderedCount: row.p_ordered_count,
+            unavailableCount: row.p_unavailable_count,
+        };
+    }
 }
 
 module.exports = SaleOrder;

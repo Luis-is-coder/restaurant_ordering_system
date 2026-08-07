@@ -1,6 +1,7 @@
 // controllers/checkoutController.js
 const path = require('path');
 const Checkout = require('../models/Checkout');
+const SaleOrder = require('../models/SaleOrder');
 
 class CheckoutController {
     static showCheckoutPage(req, res) {
@@ -13,6 +14,15 @@ class CheckoutController {
             res.json({ success: true, summary });
         } catch (err) {
             CheckoutController._handleError(res, err, 'Failed to calculate checkout.');
+        }
+    }
+
+    static async placeOrder(req, res) {
+        try {
+            const result = await SaleOrder.placeOrders(req.session.userId);
+            res.json({ success: true, result });
+        } catch (err) {
+            CheckoutController._handleError(res, err, 'Failed to place order.');
         }
     }
 

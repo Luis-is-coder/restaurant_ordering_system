@@ -37,6 +37,7 @@
     </div>
 
     <div id="page-msg"></div>
+    <div id="order-result-msg"></div>
 
     <div id="checkout-content" class="d-none">
       <div class="card shadow-sm">
@@ -81,7 +82,7 @@
             <span class="fw-semibold">Grand Total</span>
             <span id="sum-grand-total" class="cart-summary-value" style="font-size: 1.4rem;">$0.00</span>
           </div>
-          <button type="button" class="btn btn-success btn-lg w-100 mt-3 cart-checkout-btn" disabled title="Order placement coming soon">
+          <button type="button" class="btn btn-success btn-lg w-100 mt-3 cart-checkout-btn" id="place-order-btn" onclick="placeOrder()">
             Place Order
           </button>
         </div>
@@ -173,6 +174,41 @@
     function escHtml(str) {
       if (!str) return '';
       return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    async function placeOrder() {
+      const btn      = document.getElementById('place-order-btn');
+      const resultEl = document.getElementById('order-result-msg');
+      btn.disabled = true;
+      resultEl.innerHTML = '';
+
+      try {
+        const res  = await fetch('/checkout/place-order', { method: 'POST' });
+        const data = await res.json();
+
+        if (!data.success) {
+          resultEl.innerHTML = `<div class="alert alert-danger">${escHtml(data.message)}</div>`;
+          btn.disabled = false;
+          return;
+        }
+
+        const { orderedCount, unavailableCount } = data.result;
+
+        if (orderedCount > 0 && unavailableCount === 0) {
+          resultEl.innerHTML = `<div class="alert alert-success">Order placed! ${orderedCount} item(s) ordered. <a href="/member/my-orders" class="alert-link">View My Orders</a></div>`;
+        } else if (orderedCount > 0 && unavailableCount > 0) {
+          resultEl.innerHTML = `<div class="alert alert-warning">${orderedCount} item(s) ordered. ${unavailableCount} item(s) became unavailable and remain in your cart. <a href="/member/my-orders" class="alert-link">View My Orders</a></div>`;
+        } else if (unavailableCount > 0) {
+          resultEl.innerHTML = '<div class="alert alert-danger">Sorry, all items in your cart are currently unavailable. They remain in your cart.</div>';
+        } else {
+          resultEl.innerHTML = '<div class="alert alert-info">Your cart is empty.</div>';
+        }
+
+        await loadCheckout();
+      } catch (err) {
+        resultEl.innerHTML = '<div class="alert alert-danger">Failed to place order.</div>';
+        btn.disabled = false;
+      }
     }
   </script>
 </body>

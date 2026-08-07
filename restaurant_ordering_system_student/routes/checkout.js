@@ -6,5 +6,6 @@ const { ensureAuthenticated } = require('../middleware/auth');
 
 router.get('/', ensureAuthenticated, CheckoutController.showCheckoutPage);
 router.get('/summary', ensureAuthenticated, CheckoutController.getCheckoutSummary);
+router.post('/place-order', ensureAuthenticated, CheckoutController.placeOrder);
 
 module.exports = router;

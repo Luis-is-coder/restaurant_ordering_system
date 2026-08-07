@@ -25,6 +25,9 @@ Open **pgAdmin 4**, connect to your PostgreSQL server, and run the following SQL
 1. `database/restaurant_db_restore.sql` — creates the database, base tables, and seed data
 2. `database/feedback_and_feedbackResponse.sql` — creates the `feedback` and `feedback_response` tables
 3. `database/functions_&_stored_procedures.sql` — creates all stored procedures and functions
+
+> **CA2 addition:** if you ever restore the database from a backup taken before the checkout/order-placement feature was added, re-run `database/place_orders.sql` afterward to recreate the `place_orders` stored procedure (it handles turning a cart into a sale order at checkout).
+
 ---
 
 ### Step 2 — Configure Environment Variables
