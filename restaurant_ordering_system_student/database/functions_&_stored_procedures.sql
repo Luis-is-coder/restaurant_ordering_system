@@ -2,10 +2,12 @@
 -- PostgreSQL database dump
 --
 
-\restrict XgKt9IhahMwPbCaCXBZAsjfQr5SMj3mndvicI2dk3MR93iuaCAXmc4WjqgZQIQM
+\restrict JoOK8BRJVejwiC7zUMgI2JIJJ9g4lVuf4czgIkkoif1I1g1fdGFvgIPUtEUHRex
 
 -- Dumped from database version 18.4
 -- Dumped by pg_dump version 18.4
+
+-- Started on 2026-08-14 18:18:17
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -20,6 +22,7 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
+-- TOC entry 245 (class 1255 OID 36440)
 -- Name: cancel_order(integer, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -50,6 +53,7 @@ $$;
 
 
 --
+-- TOC entry 246 (class 1255 OID 36441)
 -- Name: check_member_order(integer, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -70,6 +74,7 @@ $$;
 
 
 --
+-- TOC entry 260 (class 1255 OID 36442)
 -- Name: create_feedback(integer, integer, integer, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -122,6 +127,7 @@ $$;
 
 
 --
+-- TOC entry 261 (class 1255 OID 36443)
 -- Name: create_response(integer, integer, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -153,6 +159,7 @@ $$;
 
 
 --
+-- TOC entry 262 (class 1255 OID 36444)
 -- Name: create_sale_order(integer, integer, integer, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -198,6 +205,7 @@ $$;
 
 
 --
+-- TOC entry 263 (class 1255 OID 36445)
 -- Name: delete_feedback(integer, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -234,6 +242,7 @@ $$;
 
 
 --
+-- TOC entry 241 (class 1255 OID 36446)
 -- Name: delete_response(integer, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -259,6 +268,7 @@ $$;
 
 
 --
+-- TOC entry 242 (class 1255 OID 36447)
 -- Name: get_all_products(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -279,6 +289,7 @@ $$;
 
 
 --
+-- TOC entry 243 (class 1255 OID 36448)
 -- Name: get_feedback(integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -297,6 +308,7 @@ $$;
 
 
 --
+-- TOC entry 251 (class 1255 OID 36449)
 -- Name: get_feedback_by_product(integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -318,6 +330,7 @@ $$;
 
 
 --
+-- TOC entry 258 (class 1255 OID 36450)
 -- Name: get_member_by_email(character varying); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -335,6 +348,7 @@ $$;
 
 
 --
+-- TOC entry 244 (class 1255 OID 36451)
 -- Name: get_member_by_username(character varying); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -352,6 +366,7 @@ $$;
 
 
 --
+-- TOC entry 264 (class 1255 OID 36452)
 -- Name: get_member_order_for_product(integer, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -382,6 +397,7 @@ $$;
 
 
 --
+-- TOC entry 265 (class 1255 OID 36453)
 -- Name: get_member_orders(integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -411,6 +427,7 @@ $$;
 
 
 --
+-- TOC entry 266 (class 1255 OID 36454)
 -- Name: get_product_by_id(integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -431,6 +448,7 @@ $$;
 
 
 --
+-- TOC entry 267 (class 1255 OID 36455)
 -- Name: get_product_categories(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -448,6 +466,7 @@ $$;
 
 
 --
+-- TOC entry 268 (class 1255 OID 36456)
 -- Name: get_response(integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -466,6 +485,7 @@ $$;
 
 
 --
+-- TOC entry 269 (class 1255 OID 36457)
 -- Name: get_sale_order_summary(date, date, character varying, character varying, character varying); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -528,6 +548,7 @@ $$;
 
 
 --
+-- TOC entry 270 (class 1255 OID 36458)
 -- Name: get_unavailable_products(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -545,6 +566,7 @@ $$;
 
 
 --
+-- TOC entry 275 (class 1255 OID 48071)
 -- Name: place_orders(integer, text); Type: PROCEDURE; Schema: public; Owner: -
 --
 
@@ -605,6 +627,7 @@ $$;
 
 
 --
+-- TOC entry 271 (class 1255 OID 36459)
 -- Name: register_member(character varying, character varying, character varying, character varying, character varying); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -641,6 +664,7 @@ $$;
 
 
 --
+-- TOC entry 272 (class 1255 OID 36460)
 -- Name: update_feedback(integer, integer, integer, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -690,6 +714,7 @@ $$;
 
 
 --
+-- TOC entry 273 (class 1255 OID 36461)
 -- Name: update_order_status(integer, character varying); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -717,6 +742,7 @@ $$;
 
 
 --
+-- TOC entry 274 (class 1255 OID 36462)
 -- Name: update_product_availability(integer, boolean); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -738,11 +764,8 @@ END;
 $$;
 
 
-SET default_tablespace = '';
-
-SET default_table_access_method = heap;
-
 --
+-- TOC entry 232 (class 1259 OID 36629)
 -- Name: _prisma_migrations; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -759,6 +782,7 @@ CREATE TABLE public._prisma_migrations (
 
 
 --
+-- TOC entry 234 (class 1259 OID 45809)
 -- Name: cart; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -770,6 +794,7 @@ CREATE TABLE public.cart (
 
 
 --
+-- TOC entry 233 (class 1259 OID 45808)
 -- Name: cart_cart_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -783,6 +808,8 @@ CREATE SEQUENCE public.cart_cart_id_seq
 
 
 --
+-- TOC entry 5166 (class 0 OID 0)
+-- Dependencies: 233
 -- Name: cart_cart_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -790,6 +817,7 @@ ALTER SEQUENCE public.cart_cart_id_seq OWNED BY public.cart.cart_id;
 
 
 --
+-- TOC entry 236 (class 1259 OID 45819)
 -- Name: cart_item; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -805,6 +833,7 @@ CREATE TABLE public.cart_item (
 
 
 --
+-- TOC entry 235 (class 1259 OID 45818)
 -- Name: cart_item_cart_item_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -818,6 +847,8 @@ CREATE SEQUENCE public.cart_item_cart_item_id_seq
 
 
 --
+-- TOC entry 5167 (class 0 OID 0)
+-- Dependencies: 235
 -- Name: cart_item_cart_item_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -825,6 +856,7 @@ ALTER SEQUENCE public.cart_item_cart_item_id_seq OWNED BY public.cart_item.cart_
 
 
 --
+-- TOC entry 240 (class 1259 OID 46778)
 -- Name: delivery_fee_rule; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -843,6 +875,7 @@ CREATE TABLE public.delivery_fee_rule (
 
 
 --
+-- TOC entry 239 (class 1259 OID 46777)
 -- Name: delivery_fee_rule_rule_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -856,6 +889,8 @@ CREATE SEQUENCE public.delivery_fee_rule_rule_id_seq
 
 
 --
+-- TOC entry 5168 (class 0 OID 0)
+-- Dependencies: 239
 -- Name: delivery_fee_rule_rule_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -863,6 +898,7 @@ ALTER SEQUENCE public.delivery_fee_rule_rule_id_seq OWNED BY public.delivery_fee
 
 
 --
+-- TOC entry 219 (class 1259 OID 36463)
 -- Name: feedback; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -879,6 +915,7 @@ CREATE TABLE public.feedback (
 
 
 --
+-- TOC entry 220 (class 1259 OID 36475)
 -- Name: feedback_feedback_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -892,6 +929,8 @@ CREATE SEQUENCE public.feedback_feedback_id_seq
 
 
 --
+-- TOC entry 5169 (class 0 OID 0)
+-- Dependencies: 220
 -- Name: feedback_feedback_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -899,6 +938,7 @@ ALTER SEQUENCE public.feedback_feedback_id_seq OWNED BY public.feedback.feedback
 
 
 --
+-- TOC entry 221 (class 1259 OID 36476)
 -- Name: feedback_response; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -912,6 +952,7 @@ CREATE TABLE public.feedback_response (
 
 
 --
+-- TOC entry 222 (class 1259 OID 36486)
 -- Name: feedback_response_response_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -925,6 +966,8 @@ CREATE SEQUENCE public.feedback_response_response_id_seq
 
 
 --
+-- TOC entry 5170 (class 0 OID 0)
+-- Dependencies: 222
 -- Name: feedback_response_response_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -932,6 +975,7 @@ ALTER SEQUENCE public.feedback_response_response_id_seq OWNED BY public.feedback
 
 
 --
+-- TOC entry 223 (class 1259 OID 36487)
 -- Name: member; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -947,6 +991,7 @@ CREATE TABLE public.member (
 
 
 --
+-- TOC entry 224 (class 1259 OID 36499)
 -- Name: member_member_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -960,6 +1005,8 @@ CREATE SEQUENCE public.member_member_id_seq
 
 
 --
+-- TOC entry 5171 (class 0 OID 0)
+-- Dependencies: 224
 -- Name: member_member_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -967,6 +1014,7 @@ ALTER SEQUENCE public.member_member_id_seq OWNED BY public.member.member_id;
 
 
 --
+-- TOC entry 225 (class 1259 OID 36500)
 -- Name: member_role; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -978,6 +1026,7 @@ CREATE TABLE public.member_role (
 
 
 --
+-- TOC entry 226 (class 1259 OID 36506)
 -- Name: product; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -993,6 +1042,7 @@ CREATE TABLE public.product (
 
 
 --
+-- TOC entry 238 (class 1259 OID 46762)
 -- Name: product_discount_rule; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1013,6 +1063,7 @@ CREATE TABLE public.product_discount_rule (
 
 
 --
+-- TOC entry 237 (class 1259 OID 46761)
 -- Name: product_discount_rule_discount_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -1026,6 +1077,8 @@ CREATE SEQUENCE public.product_discount_rule_discount_id_seq
 
 
 --
+-- TOC entry 5172 (class 0 OID 0)
+-- Dependencies: 237
 -- Name: product_discount_rule_discount_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -1033,6 +1086,7 @@ ALTER SEQUENCE public.product_discount_rule_discount_id_seq OWNED BY public.prod
 
 
 --
+-- TOC entry 227 (class 1259 OID 36516)
 -- Name: product_product_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -1046,6 +1100,8 @@ CREATE SEQUENCE public.product_product_id_seq
 
 
 --
+-- TOC entry 5173 (class 0 OID 0)
+-- Dependencies: 227
 -- Name: product_product_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -1053,6 +1109,7 @@ ALTER SEQUENCE public.product_product_id_seq OWNED BY public.product.product_id;
 
 
 --
+-- TOC entry 228 (class 1259 OID 36517)
 -- Name: sale_order; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1068,6 +1125,7 @@ CREATE TABLE public.sale_order (
 
 
 --
+-- TOC entry 229 (class 1259 OID 36527)
 -- Name: sale_order_item; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -1083,6 +1141,7 @@ CREATE TABLE public.sale_order_item (
 
 
 --
+-- TOC entry 230 (class 1259 OID 36535)
 -- Name: sale_order_item_order_item_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -1096,6 +1155,8 @@ CREATE SEQUENCE public.sale_order_item_order_item_id_seq
 
 
 --
+-- TOC entry 5174 (class 0 OID 0)
+-- Dependencies: 230
 -- Name: sale_order_item_order_item_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -1103,6 +1164,7 @@ ALTER SEQUENCE public.sale_order_item_order_item_id_seq OWNED BY public.sale_ord
 
 
 --
+-- TOC entry 231 (class 1259 OID 36536)
 -- Name: sale_order_order_id_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
@@ -1116,6 +1178,8 @@ CREATE SEQUENCE public.sale_order_order_id_seq
 
 
 --
+-- TOC entry 5175 (class 0 OID 0)
+-- Dependencies: 231
 -- Name: sale_order_order_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
 --
 
@@ -1123,6 +1187,7 @@ ALTER SEQUENCE public.sale_order_order_id_seq OWNED BY public.sale_order.order_i
 
 
 --
+-- TOC entry 4948 (class 2604 OID 45812)
 -- Name: cart cart_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1130,6 +1195,7 @@ ALTER TABLE ONLY public.cart ALTER COLUMN cart_id SET DEFAULT nextval('public.ca
 
 
 --
+-- TOC entry 4950 (class 2604 OID 45822)
 -- Name: cart_item cart_item_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1137,6 +1203,7 @@ ALTER TABLE ONLY public.cart_item ALTER COLUMN cart_item_id SET DEFAULT nextval(
 
 
 --
+-- TOC entry 4956 (class 2604 OID 46781)
 -- Name: delivery_fee_rule rule_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1144,6 +1211,7 @@ ALTER TABLE ONLY public.delivery_fee_rule ALTER COLUMN rule_id SET DEFAULT nextv
 
 
 --
+-- TOC entry 4933 (class 2604 OID 36537)
 -- Name: feedback feedback_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1151,6 +1219,7 @@ ALTER TABLE ONLY public.feedback ALTER COLUMN feedback_id SET DEFAULT nextval('p
 
 
 --
+-- TOC entry 4936 (class 2604 OID 36538)
 -- Name: feedback_response response_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1158,6 +1227,7 @@ ALTER TABLE ONLY public.feedback_response ALTER COLUMN response_id SET DEFAULT n
 
 
 --
+-- TOC entry 4938 (class 2604 OID 36625)
 -- Name: member member_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1165,6 +1235,7 @@ ALTER TABLE ONLY public.member ALTER COLUMN member_id SET DEFAULT nextval('publi
 
 
 --
+-- TOC entry 4940 (class 2604 OID 36626)
 -- Name: product product_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1172,6 +1243,7 @@ ALTER TABLE ONLY public.product ALTER COLUMN product_id SET DEFAULT nextval('pub
 
 
 --
+-- TOC entry 4953 (class 2604 OID 46765)
 -- Name: product_discount_rule discount_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1179,6 +1251,7 @@ ALTER TABLE ONLY public.product_discount_rule ALTER COLUMN discount_id SET DEFAU
 
 
 --
+-- TOC entry 4943 (class 2604 OID 36627)
 -- Name: sale_order order_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1186,6 +1259,7 @@ ALTER TABLE ONLY public.sale_order ALTER COLUMN order_id SET DEFAULT nextval('pu
 
 
 --
+-- TOC entry 4945 (class 2604 OID 36628)
 -- Name: sale_order_item order_item_id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1193,6 +1267,7 @@ ALTER TABLE ONLY public.sale_order_item ALTER COLUMN order_item_id SET DEFAULT n
 
 
 --
+-- TOC entry 4991 (class 2606 OID 36642)
 -- Name: _prisma_migrations _prisma_migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1201,6 +1276,7 @@ ALTER TABLE ONLY public._prisma_migrations
 
 
 --
+-- TOC entry 4997 (class 2606 OID 45831)
 -- Name: cart_item cart_item_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1209,6 +1285,7 @@ ALTER TABLE ONLY public.cart_item
 
 
 --
+-- TOC entry 4994 (class 2606 OID 45817)
 -- Name: cart cart_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1217,6 +1294,7 @@ ALTER TABLE ONLY public.cart
 
 
 --
+-- TOC entry 5001 (class 2606 OID 46792)
 -- Name: delivery_fee_rule delivery_fee_rule_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1225,6 +1303,7 @@ ALTER TABLE ONLY public.delivery_fee_rule
 
 
 --
+-- TOC entry 4971 (class 2606 OID 36544)
 -- Name: feedback feedback_member_product_unique; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1233,6 +1312,7 @@ ALTER TABLE ONLY public.feedback
 
 
 --
+-- TOC entry 4973 (class 2606 OID 36546)
 -- Name: feedback feedback_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1241,6 +1321,7 @@ ALTER TABLE ONLY public.feedback
 
 
 --
+-- TOC entry 4975 (class 2606 OID 36548)
 -- Name: feedback_response feedback_response_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1249,6 +1330,7 @@ ALTER TABLE ONLY public.feedback_response
 
 
 --
+-- TOC entry 4977 (class 2606 OID 36550)
 -- Name: member member_email_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1257,6 +1339,7 @@ ALTER TABLE ONLY public.member
 
 
 --
+-- TOC entry 4979 (class 2606 OID 36552)
 -- Name: member member_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1265,6 +1348,7 @@ ALTER TABLE ONLY public.member
 
 
 --
+-- TOC entry 4983 (class 2606 OID 36554)
 -- Name: member_role member_role_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1273,6 +1357,7 @@ ALTER TABLE ONLY public.member_role
 
 
 --
+-- TOC entry 4981 (class 2606 OID 36556)
 -- Name: member member_username_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1281,6 +1366,7 @@ ALTER TABLE ONLY public.member
 
 
 --
+-- TOC entry 4999 (class 2606 OID 46776)
 -- Name: product_discount_rule product_discount_rule_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1289,6 +1375,7 @@ ALTER TABLE ONLY public.product_discount_rule
 
 
 --
+-- TOC entry 4985 (class 2606 OID 36558)
 -- Name: product product_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1297,6 +1384,7 @@ ALTER TABLE ONLY public.product
 
 
 --
+-- TOC entry 4989 (class 2606 OID 36560)
 -- Name: sale_order_item sale_order_item_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1305,6 +1393,7 @@ ALTER TABLE ONLY public.sale_order_item
 
 
 --
+-- TOC entry 4987 (class 2606 OID 36562)
 -- Name: sale_order sale_order_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1313,6 +1402,7 @@ ALTER TABLE ONLY public.sale_order
 
 
 --
+-- TOC entry 4995 (class 1259 OID 45833)
 -- Name: cart_item_cart_product_unique; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1320,6 +1410,7 @@ CREATE UNIQUE INDEX cart_item_cart_product_unique ON public.cart_item USING btre
 
 
 --
+-- TOC entry 4992 (class 1259 OID 45832)
 -- Name: cart_member_id_key; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1327,6 +1418,7 @@ CREATE UNIQUE INDEX cart_member_id_key ON public.cart USING btree (member_id);
 
 
 --
+-- TOC entry 5011 (class 2606 OID 45839)
 -- Name: cart_item cart_item_cart_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1335,6 +1427,7 @@ ALTER TABLE ONLY public.cart_item
 
 
 --
+-- TOC entry 5012 (class 2606 OID 45844)
 -- Name: cart_item cart_item_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1343,6 +1436,7 @@ ALTER TABLE ONLY public.cart_item
 
 
 --
+-- TOC entry 5010 (class 2606 OID 45834)
 -- Name: cart cart_member_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1351,6 +1445,7 @@ ALTER TABLE ONLY public.cart
 
 
 --
+-- TOC entry 5002 (class 2606 OID 36563)
 -- Name: feedback feedback_member_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1359,6 +1454,7 @@ ALTER TABLE ONLY public.feedback
 
 
 --
+-- TOC entry 5003 (class 2606 OID 36568)
 -- Name: feedback feedback_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1367,6 +1463,7 @@ ALTER TABLE ONLY public.feedback
 
 
 --
+-- TOC entry 5004 (class 2606 OID 36573)
 -- Name: feedback_response feedback_response_feedback_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1375,6 +1472,7 @@ ALTER TABLE ONLY public.feedback_response
 
 
 --
+-- TOC entry 5005 (class 2606 OID 36578)
 -- Name: feedback_response feedback_response_member_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1383,6 +1481,7 @@ ALTER TABLE ONLY public.feedback_response
 
 
 --
+-- TOC entry 5006 (class 2606 OID 36583)
 -- Name: member_role member_role_member_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1391,6 +1490,7 @@ ALTER TABLE ONLY public.member_role
 
 
 --
+-- TOC entry 5013 (class 2606 OID 46793)
 -- Name: product_discount_rule product_discount_rule_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1399,6 +1499,7 @@ ALTER TABLE ONLY public.product_discount_rule
 
 
 --
+-- TOC entry 5008 (class 2606 OID 36588)
 -- Name: sale_order_item sale_order_item_order_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1407,6 +1508,7 @@ ALTER TABLE ONLY public.sale_order_item
 
 
 --
+-- TOC entry 5009 (class 2606 OID 36593)
 -- Name: sale_order_item sale_order_item_product_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1415,6 +1517,7 @@ ALTER TABLE ONLY public.sale_order_item
 
 
 --
+-- TOC entry 5007 (class 2606 OID 36598)
 -- Name: sale_order sale_order_member_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1422,9 +1525,11 @@ ALTER TABLE ONLY public.sale_order
     ADD CONSTRAINT sale_order_member_id_fkey FOREIGN KEY (member_id) REFERENCES public.member(member_id);
 
 
+-- Completed on 2026-08-14 18:18:17
+
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict XgKt9IhahMwPbCaCXBZAsjfQr5SMj3mndvicI2dk3MR93iuaCAXmc4WjqgZQIQM
+\unrestrict JoOK8BRJVejwiC7zUMgI2JIJJ9g4lVuf4czgIkkoif1I1g1fdGFvgIPUtEUHRex
 
