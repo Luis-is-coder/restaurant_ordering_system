@@ -267,3 +267,65 @@ body {
     margin-bottom: 2px;
     white-space: nowrap;
 }
+
+/* ── Promotions panel (cart page) ──────────────── */
+.promo-panel {
+    border: none;
+    border-radius: 12px;
+}
+
+.promo-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 0.9rem;
+}
+
+.promo-panel-icon {
+    font-size: 1.15rem;
+}
+
+.promo-section {
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+}
+
+.promo-section + .promo-section {
+    margin-top: 0.75rem;
+}
+
+.promo-section-discount {
+    background: rgba(25, 135, 84, 0.07);
+    border-left: 4px solid #198754;
+}
+
+.promo-section-delivery {
+    background: rgba(13, 110, 253, 0.07);
+    border-left: 4px solid #0d6efd;
+}
+
+.promo-section-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6c757d;
+    margin-bottom: 0.6rem;
+}
+
+.promo-badge {
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 0.45em 0.9em;
+    transition: transform 0.15s;
+}
+
+.promo-badge:hover {
+    transform: translateY(-1px);
+}

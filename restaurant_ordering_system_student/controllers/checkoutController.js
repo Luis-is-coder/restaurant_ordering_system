@@ -17,6 +17,15 @@ class CheckoutController {
         }
     }
 
+    static async getPromotions(req, res) {
+        try {
+            const promotions = await Checkout.getActivePromotions();
+            res.json({ success: true, promotions });
+        } catch (err) {
+            CheckoutController._handleError(res, err, 'Failed to fetch promotions.');
+        }
+    }
+
     static async placeOrder(req, res) {
         try {
             const deliveryAddress = (req.body.delivery_address || '').trim();

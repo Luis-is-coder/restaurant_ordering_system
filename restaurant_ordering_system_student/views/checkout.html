@@ -141,7 +141,7 @@
           <td class="text-end">$${item.subtotalPrice.toFixed(2)}</td>
           <td>
             ${item.appliedDiscount
-              ? `<span class="badge bg-success-subtle text-success-emphasis">${escHtml(item.appliedDiscount.description)}</span>`
+              ? `<span class="badge bg-success">${escHtml(item.appliedDiscount.description)}</span>`
               : '<span class="text-muted">&mdash;</span>'}
           </td>
           <td class="text-end">$${item.discountedSubtotal.toFixed(2)}</td>

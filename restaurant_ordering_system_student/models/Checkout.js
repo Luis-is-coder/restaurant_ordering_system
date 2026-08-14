@@ -95,6 +95,37 @@ class Checkout {
             grandTotal,
         };
     }
+
+    // Active promotion rules, independent of any particular cart - used to advertise
+    // available discounts/delivery tiers (eg. on the cart page) before checkout.
+    static async getActivePromotions() {
+        const [discountRules, deliveryTiers] = await Promise.all([
+            prisma.productDiscountRule.findMany({
+                where: { isActive: true },
+                include: { product: true },
+                orderBy: { discountId: 'asc' },
+            }),
+            prisma.deliveryFeeRule.findMany({
+                where: { isActive: true },
+                orderBy: { minCartValue: 'asc' },
+            }),
+        ]);
+
+        return {
+            discounts: discountRules.map((rule) => ({
+                discountId: rule.discountId,
+                discountType: rule.discountType,
+                productName: rule.product ? rule.product.name : null,
+                discountPercent: Number(rule.discountPercent),
+                description: rule.description,
+            })),
+            deliveryTiers: deliveryTiers.map((tier) => ({
+                ruleId: tier.ruleId,
+                deliveryFee: Number(tier.deliveryFee),
+                description: tier.description,
+            })),
+        };
+    }
 }
 
 module.exports = Checkout;

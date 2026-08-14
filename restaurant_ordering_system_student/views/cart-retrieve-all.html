@@ -38,6 +38,24 @@
 
     <div id="page-msg"></div>
 
+    <div id="promotions-panel" class="card promo-panel mb-3 d-none">
+      <div class="card-body">
+        <div class="promo-panel-header">
+          <span class="promo-panel-icon">🎉</span> Current Promotions
+        </div>
+
+        <div id="promo-discounts-section" class="promo-section promo-section-discount d-none">
+          <div class="promo-section-label"><span>🏷️</span> Discounts</div>
+          <div id="promo-discounts" class="d-flex flex-wrap gap-2"></div>
+        </div>
+
+        <div id="promo-delivery-section" class="promo-section promo-section-delivery d-none">
+          <div class="promo-section-label"><span>🚚</span> Delivery Fee</div>
+          <div id="promo-delivery" class="d-flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </div>
+
     <div id="empty-msg" class="alert alert-info d-none">
       Your cart is empty. <a href="/cart/create" class="alert-link">Add an item</a> to get started.
     </div>
@@ -88,7 +106,51 @@
       if (meData.success) {
         document.getElementById('nav-welcome').textContent = `Welcome, ${meData.user.userName}`;
       }
-      await loadCart();
+      await Promise.all([loadCart(), loadPromotions()]);
+    }
+
+    async function loadPromotions() {
+      try {
+        const res  = await fetch('/checkout/promotions');
+        const data = await res.json();
+        if (data.success) {
+          renderPromotions(data.promotions);
+        }
+      } catch (err) {
+        // Promotions are a nice-to-have on this page; fail silently so a
+        // broken promotions fetch never blocks the cart itself from loading.
+      }
+    }
+
+    function renderPromotions(promotions) {
+      const panel            = document.getElementById('promotions-panel');
+      const discountsSection = document.getElementById('promo-discounts-section');
+      const deliverySection  = document.getElementById('promo-delivery-section');
+      const discountsEl      = document.getElementById('promo-discounts');
+      const deliveryEl       = document.getElementById('promo-delivery');
+
+      const hasDiscounts = promotions.discounts.length > 0;
+      const hasDelivery  = promotions.deliveryTiers.length > 0;
+
+      if (!hasDiscounts && !hasDelivery) {
+        panel.classList.add('d-none');
+        return;
+      }
+      panel.classList.remove('d-none');
+      discountsSection.classList.toggle('d-none', !hasDiscounts);
+      deliverySection.classList.toggle('d-none', !hasDelivery);
+
+      discountsEl.innerHTML = promotions.discounts.map(d => `
+        <span class="badge promo-badge bg-success">
+          ${escHtml(d.description)}
+        </span>
+      `).join('');
+
+      deliveryEl.innerHTML = promotions.deliveryTiers.map(t => `
+        <span class="badge promo-badge bg-primary">
+          ${escHtml(t.description)} &mdash; ${t.deliveryFee > 0 ? '$' + t.deliveryFee.toFixed(2) : 'Free'}
+        </span>
+      `).join('');
     }
 
     async function loadCart() {
