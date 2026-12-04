@@ -7,6 +7,9 @@ cart/checkout flow, a transactional order-placement stored procedure, and an
 indexing exercise on a separate `manufacturer` database.
 
 ---
+## YouTube Link
+https://youtu.be/4UV-wj3W3ow?si=uEYg8fmaUDW-zeYv
+
 
 ## CA2 Additions
 
@@ -246,4 +249,6 @@ it from `manufacturer_restore.sql` (see the CA2 Setup Guide). It is not
 connected to this application — the 6 proposed queries, the index applied
 for each, and the before/after performance evidence are documented in the
 CA2 report only.
+
+
 
